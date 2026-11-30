@@ -11,6 +11,7 @@ import { IconButton } from '@/shared/components/IconButton';
 import { IconCopy, IconDownload, IconRetry, IconTrash } from '@/shared/components/Icons';
 import { PanelBody } from '@/shared/components/Panel';
 import { EmptyState, Skeleton } from '@/shared/components/Skeleton';
+import { track } from '@/shared/analytics/analytics';
 import { api } from '@/shared/api/endpoints';
 import { formatBytes, formatDuration, formatInt, formatRelative } from '@/shared/utils/format';
 import { geometryBounds } from '@map-exporter/contracts';
@@ -113,7 +114,10 @@ export function HistoryPanel() {
               actions={
                 <>
                   {job.status === 'COMPLETED' && job.hasArtifact && (
-                    <IconButton label="Download map.mbtiles" size="sm" tone="accent" onClick={() => window.open(api.generations.downloadUrl(job.id), '_blank')}>
+                    <IconButton label="Download map.mbtiles" size="sm" tone="accent" onClick={() => {
+                      track('dataset_download_started', { content: job.content });
+                      window.open(api.generations.downloadUrl(job.id), '_blank');
+                    }}>
                       <IconDownload />
                     </IconButton>
                   )}

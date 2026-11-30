@@ -21,6 +21,8 @@ import type { EstimateService } from '../modules/estimates/estimates.service.js'
 import { registerAssetRoutes } from '../modules/dataset/assets.routes.js';
 import type { InterestRepository } from '../modules/interest/interest.repository.js';
 import { registerInterestRoutes } from '../modules/interest/interest.routes.js';
+import { registerSampleRoutes } from '../modules/samples/samples.routes.js';
+import { SamplesService } from '../modules/samples/samples.service.js';
 
 export interface ServerDeps {
   config: AppConfig;
@@ -69,6 +71,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   registerGenerationRoutes(app, deps.generations, deps.estimates, deps.auth);
   registerArtifactRoutes(app, deps.artifacts, deps.generations, deps.auth);
   registerInterestRoutes(app, deps.interest);
+  registerSampleRoutes(app, new SamplesService(deps.config));
   registerSseRoute(app, deps.bus);
 
   return app;

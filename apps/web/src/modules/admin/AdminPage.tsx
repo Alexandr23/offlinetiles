@@ -1,3 +1,4 @@
+import { usePageMeta } from '@/shared/hooks/usePageMeta';
 import type { Generation } from '@map-exporter/contracts';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -491,9 +492,7 @@ export function AdminPage() {
     void hydrate();
   }, [hydrate]);
 
-  useEffect(() => {
-    document.title = `${NAV[view].label} · Admin · OfflineTiles`;
-  }, [view]);
+  usePageMeta({ title: `${NAV[view].label} · Admin · OfflineTiles`, robots: 'noindex, nofollow' });
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, behavior: 'instant' });

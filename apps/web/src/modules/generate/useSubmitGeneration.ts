@@ -4,6 +4,7 @@ import { useDrawingStore } from '@/modules/drawing/drawing.store';
 import { useQueueStore } from '@/modules/queue/queue.store';
 import { selectCurrentStyleId, selectCurrentStyleName, useStyleStore } from '@/modules/style-editor/style.store';
 import { toastError, useUiStore } from '@/modules/ui/ui.store';
+import { track } from '@/shared/analytics/analytics';
 import { api } from '@/shared/api/endpoints';
 import { buildGenerationName, useGenerateStore } from './generate.store';
 
@@ -34,6 +35,12 @@ export function useSubmitGeneration(): () => Promise<void> {
           styleName,
           styleSnapshot: styleState.workingStyle,
         },
+      });
+      track('generation_started', {
+        content: exp.content,
+        style: styleName,
+        minZoom: exp.minZoom,
+        maxZoom: exp.maxZoom,
       });
       useQueueStore.getState().handleEvent({ type: 'generation.created', data: created });
       await useAuthStore.getState().refresh();

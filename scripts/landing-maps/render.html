@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+  Rendered by scripts/build-landing-maps.mjs in headless Chrome. Not shipped.
+  Draws one frame of a map style at a fixed camera and returns it as WebP (plus a small thumbnail).
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/maplibre-gl.css" />
+    <style>
+      html, body { margin: 0; background: #000; }
+      #map { position: absolute; left: 0; top: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script src="/maplibre-gl.js"></script>
+    <script>
+      const webp = (canvas, quality) => canvas.toDataURL('image/webp', quality).split(',')[1];
+
+      window.renderMap = ({ style, center, zoom, width, height, quality, thumb }) =>
+        new Promise((resolve, reject) => {
+          const host = document.getElementById('map');
+          host.innerHTML = '';
+          host.style.width = `${width}px`;
+          host.style.height = `${height}px`;
+          const map = new maplibregl.Map({
+            container: host,
+            style,
+            center,
+            zoom,
+            interactive: false,
+            attributionControl: false,
+            fadeDuration: 0,
+            pixelRatio: 1,
+            canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true },
+          });
+          map.on('error', (e) => console.warn('map error:', (e.error && e.error.message) || e));
+          const timer = setTimeout(() => reject(new Error('map did not become idle')), 120000);
+          map.once('idle', () => {
+            clearTimeout(timer);
+            const canvas = map.getCanvas();
+            const out = { image: webp(canvas, quality) };
+            if (thumb) {
+              const small = document.createElement('canvas');
+              small.width = thumb[0];
+              small.height = thumb[1];
+              const ctx = small.getContext('2d');
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(canvas, 0, 0, thumb[0], thumb[1]);
+              out.thumb = webp(small, 0.8);
+            }
+            map.remove();
+            resolve(out);
+          });
+        });
+    </script>
+  </body>
+</html>
