@@ -8,6 +8,9 @@ export function isMobileViewport(): boolean {
 /** Data attribute carried by the mobile bottom sheet (see AppShell). */
 export const MOBILE_SHEET_ATTR = 'data-mobile-sheet';
 
+/** Marks the parts of the mobile sheet that stay on screen while it is minimized. */
+export const SHEET_PEEK_ATTR = 'data-sheet-peek';
+
 /**
  * Padding for `map.fitBounds`. Desktop keeps the uniform padding; on mobile the bottom sheet
  * covers the lower part of the map, so the shape is fitted into the visible area above it.

@@ -10,6 +10,9 @@ const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+  ${mobile} {
+    gap: 8px;
+  }
 `;
 
 const Card = styled.button<{ $active: boolean }>`
@@ -34,6 +37,13 @@ const Card = styled.button<{ $active: boolean }>`
     css`
       box-shadow: 0 0 0 1px var(--color-accent);
     `}
+  ${mobile} {
+    border-radius: 10px;
+    box-shadow: none;
+    &:hover {
+      transform: none;
+    }
+  }
 `;
 
 const Preview = styled.div`
@@ -118,6 +128,7 @@ const CreateCard = styled.button`
   ${mobile} {
     font-size: 10px;
     gap: 6px;
+    border-radius: 10px;
   }
 `;
 

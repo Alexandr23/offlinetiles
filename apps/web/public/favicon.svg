@@ -1,4 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <path fill="#4fd1ff" d="M3 3h12v12H3zM3 17h12v12H3zM17 17h12v12H17z"/>
-  <path fill="#ff85b3" d="M17 3h5v5h-5zM24 3h5v5h-5zM17 10h5v5h-5zM24 10h5v5h-5z"/>
+  <defs>
+    <!-- Violet (bottom-left) → pink (top-right). -->
+    <linearGradient id="brand" x1="3" y1="29" x2="29" y2="3" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4C1D95"/>
+      <stop offset=".28" stop-color="#7C3AED"/>
+      <stop offset=".55" stop-color="#C026D3"/>
+      <stop offset=".78" stop-color="#F472B6"/>
+      <stop offset="1" stop-color="#FF6BCB"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#brand)" d="M3 3h12v12H3zM3 17h12v12H3zM17 17h12v12H17zM17 3h5v5h-5zM24 3h5v5h-5zM17 10h5v5h-5zM24 10h5v5h-5z"/>
+  <path fill="url(#sheen)" d="M3 3h12v12H3zM3 17h12v12H3zM17 17h12v12H17zM17 3h5v5h-5zM24 3h5v5h-5zM17 10h5v5h-5zM24 10h5v5h-5z"/>
 </svg>

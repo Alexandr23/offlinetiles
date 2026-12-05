@@ -240,7 +240,7 @@ export function ContactsView({ data, setData }: AdminViewProps) {
           <CardHead>
             <CardTitle>Intended use</CardTitle>
           </CardHead>
-          <Tally items={uses} color="#4fd1ff" />
+          <Tally items={uses} color="var(--color-accent)" />
         </Card>
         <Card $delay={60}>
           <CardHead>

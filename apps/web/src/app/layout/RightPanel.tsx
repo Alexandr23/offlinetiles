@@ -8,6 +8,7 @@ import { useUiStore } from '@/modules/ui/ui.store';
 import { IconButton } from '@/shared/components/IconButton';
 import { IconChevronRight, IconHistory } from '@/shared/components/Icons';
 import { Panel } from '@/shared/components/Panel';
+import { SheetHeader } from '@/shared/components/SheetHeader';
 import { useIsMobile } from '@/shared/hooks/useMediaQuery';
 import { mobile } from '@/shared/styles/responsive';
 
@@ -45,9 +46,6 @@ const BackBtn = styled.button`
   svg {
     transform: rotate(180deg);
     color: var(--color-text-muted);
-  }
-  ${mobile} {
-    min-width: 44px;
   }
 `;
 
@@ -98,17 +96,29 @@ export function RightPanel() {
   const tab = useUiStore((s) => s.rightTab);
   const generateView = useUiStore((s) => s.generateView);
   const setTab = useUiStore((s) => s.setRightTab);
+  const historyCount = useQueueStore((s) => s.history.length);
   const isMobile = useIsMobile();
 
   if (tab === 'history') {
     return (
       <Panel aria-label="History">
-        <Top>
-          <BackBtn type="button" onClick={() => setTab('generate')}>
-            <IconChevronRight size={14} />
-            History
-          </BackBtn>
-        </Top>
+        {isMobile ? (
+          <SheetHeader
+            title="History"
+            subtitle={
+              historyCount === 0 ? 'No generations yet' : `${historyCount} generation${historyCount === 1 ? '' : 's'}`
+            }
+            onBack={() => setTab('generate')}
+            backLabel="Back to generate"
+          />
+        ) : (
+          <Top>
+            <BackBtn type="button" onClick={() => setTab('generate')}>
+              <IconChevronRight size={14} />
+              History
+            </BackBtn>
+          </Top>
+        )}
         <HistoryPanel />
       </Panel>
     );
@@ -116,7 +126,7 @@ export function RightPanel() {
 
   return (
     <Panel aria-label="Generate">
-      {/* Mobile has the wizard stepper (and the header bar's history button) instead. */}
+      {/* Mobile has the wizard title bar (and the header bar's history button) instead. */}
       {!isMobile && (
         <Top>
           <Title>Generate</Title>

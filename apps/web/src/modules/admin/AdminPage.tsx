@@ -61,7 +61,7 @@ const Shell = styled.div`
   overflow: hidden;
   color: var(--color-text-primary);
   background:
-    radial-gradient(ellipse 60% 45% at 85% -10%, rgba(79, 209, 255, 0.12), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 85% -10%, rgba(255, 77, 184, 0.12), transparent 60%),
     radial-gradient(ellipse 50% 40% at 0% 100%, rgba(255, 133, 179, 0.06), transparent 60%),
     #06080c;
 
@@ -189,7 +189,7 @@ const NavItem = styled.button<{ $active: boolean }>`
   ${({ $active }) =>
     $active &&
     css`
-      background: linear-gradient(90deg, rgba(79, 209, 255, 0.16), rgba(79, 209, 255, 0.04));
+      background: linear-gradient(90deg, rgba(255, 77, 184, 0.16), rgba(255, 77, 184, 0.04));
       color: #f2f6fb;
       svg {
         color: var(--color-accent);
@@ -206,7 +206,7 @@ const NavItem = styled.button<{ $active: boolean }>`
         box-shadow: 0 0 12px var(--color-accent);
       }
       &:hover {
-        background: linear-gradient(90deg, rgba(79, 209, 255, 0.2), rgba(79, 209, 255, 0.06));
+        background: linear-gradient(90deg, rgba(255, 77, 184, 0.2), rgba(255, 77, 184, 0.06));
       }
     `}
 
@@ -421,7 +421,7 @@ const Gate = styled.div`
   min-height: 100dvh;
   padding: 24px;
   background:
-    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(79, 209, 255, 0.14), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255, 77, 184, 0.14), transparent 60%),
     #06080c;
 `;
 

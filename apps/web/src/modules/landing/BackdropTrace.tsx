@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { tokens } from '@/shared/styles/tokens';
 import { BACKDROP_FADE_REACH, BACKDROP_H, BACKDROP_W, buildGridGraph, type Point } from './landing.backdrop';
 
 /** Speed of the head in backdrop units per second. */
@@ -7,8 +8,9 @@ const SPEED = 360;
 const TRAIL = 280;
 const SLICES = 16;
 const SLICE_LEN = TRAIL / SLICES;
-const PINK = '#FF3D9A';
-const PINK_LIGHT = '#FF9AD0';
+/** Same pink as the logo mark / landing cut. */
+const PINK = tokens.color.selection;
+const PINK_LIGHT = tokens.color.selectionStrong;
 /** The walk ends once it is this far from the corner. */
 const WALK_REACH = BACKDROP_FADE_REACH * 0.85;
 const MAX_STEPS = 160;

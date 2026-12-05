@@ -11,11 +11,13 @@ import {
 } from '@/shared/styles/overlay';
 import { mobile } from '@/shared/styles/responsive';
 import { fitPadding } from '@/shared/utils/viewport';
+import { EDITOR_HEADER_H } from '@/app/layout/Header';
 import { selectionBounds, useDrawingStore } from './drawing.store';
 
 const Dock = styled.div`
   position: absolute;
-  top: 50%;
+  /* Centre in the map area under the shared top header. */
+  top: calc(50% + ${EDITOR_HEADER_H / 2}px);
   left: 12px;
   transform: translateY(-50%);
   z-index: var(--z-map-overlay);
@@ -90,7 +92,7 @@ const ZoomLevel = styled.div`
 
 const ModeBadge = styled.div`
   position: absolute;
-  top: 12px;
+  top: calc(${EDITOR_HEADER_H}px + 12px);
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--z-map-overlay);
@@ -129,7 +131,7 @@ const ModeBadge = styled.div`
     gap: 10px;
     padding: 6px 6px 6px 12px;
     pointer-events: auto;
-    transition: bottom var(--sheet-duration) var(--easing-emphasized);
+    transition: bottom var(--sheet-duration) var(--sheet-easing);
     animation: me-slide-up var(--duration-base) var(--easing-emphasized);
   }
 `;

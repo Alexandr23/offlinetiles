@@ -28,7 +28,7 @@ const Container = styled.div`
   ${mobile} {
     .maplibregl-ctrl-bottom-right {
       bottom: var(--sheet-visible, 0px);
-      transition: bottom var(--sheet-duration, 0ms) var(--easing-emphasized);
+      transition: bottom var(--sheet-duration, 0ms) var(--sheet-easing, ease);
     }
   }
 `;

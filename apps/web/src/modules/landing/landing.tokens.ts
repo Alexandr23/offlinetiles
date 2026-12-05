@@ -8,13 +8,15 @@ export const landingTokens = {
   glassBorder: 'rgba(148, 176, 204, 0.16)',
   line: 'rgba(148, 176, 204, 0.16)',
   lineStrong: 'rgba(148, 176, 204, 0.34)',
-  /** Same cyan as the editor accent. */
-  accent: '#4FD1FF',
-  accentHover: '#8BE1FF',
-  accentMuted: 'rgba(79, 209, 255, 0.14)',
+  /** Same pink as the logo / editor primary accent. */
+  accent: tokens.color.accent,
+  accentHover: tokens.color.accentStrong,
+  accentMuted: tokens.color.accentMuted,
   onAccent: '#04080E',
-  /** The editor's selection pink: on the landing it marks selections, the hero outline and the cut line. */
+  /** Logo pink: selections, hero outline, cut line. */
   cut: tokens.color.selection,
+  /** Logo violet: accent endings on display headlines / wordmark TILES. */
+  violet: '#A855F7',
   /** Land and water of the little maps in the diagrams. */
   mapLand: '#10263D',
   mapWater: '#081424',

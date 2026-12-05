@@ -274,7 +274,7 @@ const Headline = styled.h1`
     white-space: nowrap;
   }
   span:last-child {
-    color: ${t.cut};
+    color: ${t.violet};
   }
 `;
 
@@ -361,7 +361,7 @@ const Title = styled.h2`
   font-size: clamp(30px, 4.6vw, 60px);
   em {
     font-style: normal;
-    color: ${t.cut};
+    color: ${t.violet};
   }
 `;
 
@@ -391,7 +391,7 @@ const FeaturesHead = styled.div`
   }
 `;
 
-/** Slide header: a question in white, the short answer in pink. One line on desktop. */
+/** Slide header: a question in white, the short answer in violet. One line on desktop. */
 const SlideTitle = styled(Title)`
   @media (min-width: 940px) {
     white-space: nowrap;

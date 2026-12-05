@@ -4,7 +4,6 @@ import { useDatasetStore } from '@/modules/dataset/dataset.store';
 import { CountrySearch } from '@/modules/drawing/CountrySearch';
 import { selectionAreaKm2, useDrawingStore } from '@/modules/drawing/drawing.store';
 import { StylePicker } from '@/modules/style-editor/components/StylePicker';
-import { Button } from '@/shared/components/Button';
 import { IconButton } from '@/shared/components/IconButton';
 import { IconClear, IconPolygon, IconRectangle } from '@/shared/components/Icons';
 import { SegmentedControl } from '@/shared/components/SegmentedControl';
@@ -91,12 +90,32 @@ const Stack = styled.div`
   display: flex;
   flex-direction: column;
   gap: 10px;
+  ${mobile} {
+    gap: 12px;
+  }
 `;
 
-const ToolButtons = styled.div`
+const DrawRow = styled.div`
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+`;
+
+const DrawBtn = styled.button<{ $active: boolean }>`
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: ${({ $active }) => ($active ? 'var(--color-text-inverse)' : 'var(--color-text-secondary)')};
+  background: ${({ $active }) => ($active ? 'var(--color-accent)' : 'rgba(255, 255, 255, 0.06)')};
+  transition:
+    background var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+  svg {
+    width: 20px;
+    height: 20px;
+  }
 `;
 
 const Summary = styled.div`
@@ -111,6 +130,10 @@ const Summary = styled.div`
     color: var(--color-text-primary);
     font-weight: var(--font-weight-medium);
   }
+  em {
+    font-style: normal;
+    color: var(--color-text-muted);
+  }
   .grow {
     flex: 1;
     min-width: 0;
@@ -123,14 +146,10 @@ const Summary = styled.div`
     background: var(--color-surface3);
     color: var(--color-text-primary);
   }
-  ${mobile} {
-    font-size: var(--font-size-md);
-    min-height: 40px;
-  }
 `;
 
 /**
- * Country search plus the current selection. `drawTools` adds labelled Rectangle / Polygon
+ * Country search plus the current selection. `drawTools` adds Rectangle / Polygon
  * buttons — on desktop those live on the map controls, on mobile there are none.
  */
 export function AreaStep({ drawTools = false }: { drawTools?: boolean }) {
@@ -143,45 +162,53 @@ export function AreaStep({ drawTools = false }: { drawTools?: boolean }) {
 
   return (
     <Stack>
-      <CountrySearch />
-      {drawTools && (
-        <ToolButtons>
-          <Button
-            variant={tool === 'rectangle' ? 'primary' : 'secondary'}
-            icon={<IconRectangle />}
-            aria-pressed={tool === 'rectangle'}
-            onClick={() => setTool(tool === 'rectangle' ? 'none' : 'rectangle')}
-          >
-            Rectangle
-          </Button>
-          <Button
-            variant={tool === 'polygon' ? 'primary' : 'secondary'}
-            icon={<IconPolygon />}
-            aria-pressed={tool === 'polygon'}
-            onClick={() => setTool(tool === 'polygon' ? 'none' : 'polygon')}
-          >
-            Polygon
-          </Button>
-        </ToolButtons>
-      )}
-      <Summary>
-        {selection ? (
-          <>
+      <CountrySearch
+        clearable={drawTools}
+        selectionName={drawTools ? label : null}
+        trailing={
+          drawTools ? (
+            <DrawRow>
+              <DrawBtn
+                type="button"
+                $active={tool === 'rectangle'}
+                aria-pressed={tool === 'rectangle'}
+                aria-label="Draw rectangle"
+                onClick={() => setTool(tool === 'rectangle' ? 'none' : 'rectangle')}
+              >
+                <IconRectangle />
+              </DrawBtn>
+              <DrawBtn
+                type="button"
+                $active={tool === 'polygon'}
+                aria-pressed={tool === 'polygon'}
+                aria-label="Draw polygon"
+                onClick={() => setTool(tool === 'polygon' ? 'none' : 'polygon')}
+              >
+                <IconPolygon />
+              </DrawBtn>
+            </DrawRow>
+          ) : undefined
+        }
+      />
+      {/* Desktop: keep the full summary + shortcuts under the field. */}
+      {!drawTools && (
+        <Summary>
+          {selection ? (
+            <>
+              <span className="grow">
+                <strong>{label}</strong> · {formatArea(areaKm2)}
+              </span>
+              <IconButton label="Clear selection" size="sm" tone="danger" onClick={clearSelection}>
+                <IconClear />
+              </IconButton>
+            </>
+          ) : (
             <span className="grow">
-              <strong>{label}</strong> · {formatArea(areaKm2)}
+              Search a country, or draw on the map: <kbd>R</kbd> rectangle · <kbd>P</kbd> polygon
             </span>
-            <IconButton label="Clear selection" size="sm" tone="danger" onClick={clearSelection}>
-              <IconClear />
-            </IconButton>
-          </>
-        ) : drawTools ? (
-          <span className="grow">Search a country, or draw a shape on the map.</span>
-        ) : (
-          <span className="grow">
-            Search a country, or draw on the map: <kbd>R</kbd> rectangle · <kbd>P</kbd> polygon
-          </span>
-        )}
-      </Summary>
+          )}
+        </Summary>
+      )}
     </Stack>
   );
 }
@@ -204,8 +231,9 @@ const Field = styled.div`
     margin-bottom: 0;
   }
   ${mobile} {
-    grid-template-columns: 64px minmax(0, 1fr);
-    margin-bottom: 12px;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
   }
 `;
 
@@ -217,7 +245,9 @@ const FieldLabel = styled.div`
   color: var(--color-text-secondary);
   line-height: 1.2;
   ${mobile} {
-    font-size: 10px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
   }
 `;
 

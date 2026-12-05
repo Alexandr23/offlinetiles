@@ -281,7 +281,7 @@ export function OverviewView({ data, progress, go, userById, cancelJob }: AdminV
             {interest.length === 0 ? (
               <Empty>No submissions yet</Empty>
             ) : (
-              <Tally items={uses.filter((u) => u.count > 0).slice(0, 5)} color="#ff85b3" />
+              <Tally items={uses.filter((u) => u.count > 0).slice(0, 5)} color="var(--color-selection)" />
             )}
           </Card>
         </Column>

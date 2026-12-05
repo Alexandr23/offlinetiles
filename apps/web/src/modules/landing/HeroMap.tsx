@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import heroLarge from './assets/hero-uae-2880.webp';
 import heroSmall from './assets/hero-uae-1440.webp';
 import { HERO_MAIN_PATH, HERO_OUTLINE_BOX, HERO_REST_PATH, HERO_SIZE } from './hero-outline.data';
+import { tokens } from '@/shared/styles/tokens';
 import { landingTokens } from './landing.tokens';
 import { outlineFrame, STATIC_OUTLINE_FRAME, type OutlineFrame } from './outline-animation';
 
@@ -20,7 +21,8 @@ const FRAME_INTERVAL_MS = 33;
 const FILL_OPACITY = 0.1;
 /** Length of the bright comet trail behind the head, as a share of the line. */
 const COMET = 0.12;
-const HEAD_COLOR = '#ffe8f1';
+/** Bright tip of the growing outline — logo pink family, not a separate blush. */
+const HEAD_COLOR = tokens.color.selectionStrong;
 
 const ratio = HERO_SIZE.width / HERO_SIZE.height;
 const [boxLeft, , boxRight] = HERO_OUTLINE_BOX;

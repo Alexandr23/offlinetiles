@@ -12,12 +12,13 @@ import { useEventStream } from '@/modules/queue/useEventStream';
 import { useQueueStore } from '@/modules/queue/queue.store';
 import { RenameStyleDialog, SaveStyleDialog } from '@/modules/style-editor/components/StyleDialogs';
 import { useStyleStore } from '@/modules/style-editor/style.store';
-import { PanelBody, PanelFooter } from '@/shared/components/Panel';
+import { PanelBody } from '@/shared/components/Panel';
 import { ToastStack } from '@/shared/components/Toast';
 import { mapOverlayRadius, mapOverlaySurface } from '@/shared/styles/overlay';
 import { mobile } from '@/shared/styles/responsive';
+import { SHEET_PEEK_ATTR } from '@/shared/utils/viewport';
 import { useUiStore } from '@/modules/ui/ui.store';
-import { AccountBar, Header } from './Header';
+import { EDITOR_HEADER_H, Header } from './Header';
 import { SheetGrip, useMobileSheetBehavior } from './MobileSheet';
 import { RightPanel } from './RightPanel';
 import { StatusBar } from './StatusBar';
@@ -29,9 +30,24 @@ const Grid = styled.div`
   height: 100%;
   background: var(--color-background);
 
-  /* Mobile: --sheet-visible (set by useMobileSheetBehavior) is the on-screen sheet height. */
+  /* Mobile: bottom-sheet geometry. The whole sheet translates together — the peek (grip +
+     SheetHeader) sits at the top of the sheet. --sheet-shift is a registered @property so it
+     interpolates on open/close; the form fades from it (see Right) instead of popping off at
+     the end of the slide. */
   ${mobile} {
-    --sheet-visible: 0px;
+    --sheet-height: 0px;
+    --sheet-travel: 0px;
+    --sheet-shift: 0px;
+    --sheet-visible: calc(var(--sheet-height) - var(--sheet-shift));
+    --sheet-duration: 320ms;
+    --sheet-easing: cubic-bezier(0.32, 0.72, 0, 1);
+    transition: --sheet-shift var(--sheet-duration) var(--sheet-easing);
+    &[data-sheet-collapsed='true'] {
+      --sheet-shift: var(--sheet-travel);
+    }
+    &[data-sheet-dragging='true'] {
+      --sheet-duration: 0ms;
+    }
     @supports (height: 1dvh) {
       height: 100dvh;
     }
@@ -48,7 +64,7 @@ const MapArea = styled.main`
 
 const Right = styled.aside`
   position: absolute;
-  top: ${PANEL_GAP};
+  top: calc(${EDITOR_HEADER_H}px + ${PANEL_GAP});
   right: ${PANEL_GAP};
   width: var(--layout-right-panel-width);
   z-index: var(--z-panel);
@@ -59,8 +75,7 @@ const Right = styled.aside`
   border-radius: ${mapOverlayRadius};
   ${mapOverlaySurface}
 
-  /* Desktop: a compact card that is only as tall as its content (scrolls past the viewport). */
-  max-height: calc(100% - ${PANEL_GAP} * 2);
+  max-height: calc(100% - ${EDITOR_HEADER_H}px - ${PANEL_GAP} * 2);
 
   > section {
     flex: 0 1 auto;
@@ -71,63 +86,48 @@ const Right = styled.aside`
   }
 
   ${mobile} {
-    /* 0 = open, 1 = collapsed — driven by data-collapsed or live grip drag. */
-    --sheet-collapse: 0;
-    --sheet-body-max: 52dvh;
-
     top: auto;
     right: 0;
     bottom: 0;
     left: 0;
     width: auto;
-    max-height: min(74vh, 660px);
+    max-height: min(52vh, 440px);
     @supports (height: 1dvh) {
-      max-height: min(74dvh, 660px);
+      max-height: min(52dvh, 440px);
     }
-    border-radius: 18px 18px 0 0;
+    border-radius: 20px 20px 0 0;
     border-bottom: 0;
-    background: rgba(9, 12, 17, 0.97);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--color-background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transform: translateY(var(--sheet-shift));
+    will-change: transform;
+    /* Vertical swipes belong to the sheet; scroll areas inside still scroll natively. */
+    touch-action: pan-x;
 
     ${PanelBody} {
+      flex: 0 1 auto;
+      overflow-x: hidden;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
-      padding-left: max(14px, env(safe-area-inset-left, 0px));
-      padding-right: max(14px, env(safe-area-inset-right, 0px));
-      /* Animate height instead of display:none so the curtain slides. */
-      flex: 0 1 auto;
-      max-height: calc(var(--sheet-body-max) * (1 - var(--sheet-collapse)));
-      opacity: calc(1 - var(--sheet-collapse));
-      padding-top: calc(12px * (1 - var(--sheet-collapse)));
-      padding-bottom: calc(12px * (1 - var(--sheet-collapse)));
-      overflow-x: hidden;
-      overflow-y: auto;
-      pointer-events: auto;
-      transition:
-        max-height 320ms cubic-bezier(0.32, 0.72, 0, 1),
-        opacity 220ms ease,
-        padding 320ms cubic-bezier(0.32, 0.72, 0, 1);
-    }
-    ${PanelBody}:last-child {
-      padding-bottom: calc((16px + env(safe-area-inset-bottom, 0px)) * (1 - var(--sheet-collapse)));
-    }
-    ${PanelFooter} {
-      padding-top: 10px;
-      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      padding-left: max(14px, env(safe-area-inset-left, 0px));
-      padding-right: max(14px, env(safe-area-inset-right, 0px));
+      padding: 4px max(16px, env(safe-area-inset-right, 0px)) 20px max(16px, env(safe-area-inset-left, 0px));
     }
 
-    &[data-collapsed='true'] {
-      --sheet-collapse: 1;
+    /* Form (everything under the peek) fades with the slide — gone by halfway so it never
+       hangs around under the browser chrome. Driven by --sheet-shift, not a delayed toggle. */
+    & > section > :not([${SHEET_PEEK_ATTR}]) {
+      opacity: clamp(
+        0,
+        calc(1 - var(--sheet-shift) / max(1px, calc(var(--sheet-travel) * 0.5))),
+        1
+      );
     }
-    &[data-collapsed='true'] ${PanelBody} {
+    /* After it has finished fading, drop it from hit-testing / the a11y tree. */
+    [data-sheet-collapsed='true'] & > section > :not([${SHEET_PEEK_ATTR}]) {
+      visibility: hidden;
       pointer-events: none;
-      overflow: hidden;
-    }
-    /* While the finger is down, follow drag with no transition lag. */
-    &[data-dragging='true'] ${PanelBody} {
-      transition: none;
-      overflow: hidden;
+      transition: visibility 0s linear calc(var(--sheet-duration) * 0.5);
     }
   }
 `;
@@ -146,15 +146,12 @@ export function AppShell() {
     void bootstrap();
   }, [bootstrap]);
 
-  // Refresh own jobs/styles when the signed-in identity changes (guest → user/admin).
   useEffect(() => {
     if (!userId) return;
     void useQueueStore.getState().refresh();
     void useStyleStore.getState().loadSaved();
   }, [userId]);
 
-  // The event stream is independent of the dataset: styles, queue and history
-  // are live even before a master dataset exists.
   useEventStream(authStatus === 'ready');
   useTerraDraw();
   useEstimate();
@@ -163,12 +160,11 @@ export function AppShell() {
   const sheetOpen = useUiStore((s) => s.rightPanelOpen);
 
   return (
-    <Grid data-editor-shell="">
+    <Grid data-editor-shell="" data-sheet-collapsed={!sheetOpen}>
       <MapArea>
         {ready && <MapView />}
         {ready && <DrawingToolbar />}
         <Header />
-        <AccountBar />
         <StatusBar />
         {!ready && (
           <InitRequiredScreen
@@ -179,7 +175,7 @@ export function AppShell() {
           />
         )}
       </MapArea>
-      <Right data-mobile-sheet="" data-collapsed={!sheetOpen}>
+      <Right data-mobile-sheet="">
         <SheetGrip />
         <RightPanel />
       </Right>

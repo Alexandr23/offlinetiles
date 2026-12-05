@@ -2,6 +2,13 @@ import { createGlobalStyle } from 'styled-components';
 import { tokensToCssVariables } from './tokens';
 
 export const GlobalStyle = createGlobalStyle`
+  /* Lets the mobile sheet interpolate its shift (and anything derived from it, like form fade). */
+  @property --sheet-shift {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+
   :root {
     ${tokensToCssVariables()}
     color-scheme: dark;

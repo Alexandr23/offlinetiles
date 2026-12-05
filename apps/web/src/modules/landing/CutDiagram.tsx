@@ -38,7 +38,7 @@ const Svg = styled.svg`
 /** A bright spark running round the selection: the cut being made. */
 const Blade = styled.path`
   fill: none;
-  stroke: #fff;
+  stroke: ${t.cut};
   stroke-width: 2.5;
   stroke-dasharray: 7 93;
   animation: ${blade} 7s linear infinite;

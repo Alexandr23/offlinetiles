@@ -141,7 +141,7 @@ export function SearchField({ value, onChange, placeholder }: { value: string; o
 
 const roleColors: Record<UserRole, { fg: string; bg: string; border: string }> = {
   admin: { fg: '#c4ccff', bg: 'rgba(143, 156, 255, 0.18)', border: 'rgba(168, 180, 255, 0.35)' },
-  user: { fg: '#7fdfff', bg: 'rgba(79, 209, 255, 0.14)', border: 'rgba(79, 209, 255, 0.35)' },
+  user: { fg: '#FF85D0', bg: 'rgba(255, 77, 184, 0.14)', border: 'rgba(255, 77, 184, 0.35)' },
   guest: { fg: '#c2d0e0', bg: 'rgba(148, 176, 204, 0.12)', border: 'rgba(148, 176, 204, 0.28)' },
 };
 
@@ -267,7 +267,7 @@ export const Table = styled.table`
     transition: background var(--duration-fast) var(--easing-standard);
   }
   tbody tr:hover {
-    background: rgba(79, 209, 255, 0.04);
+    background: rgba(255, 77, 184, 0.04);
   }
   tbody tr:last-child td {
     border-bottom: 0;
@@ -459,7 +459,7 @@ const TallyFill = styled.div<{ $color: string }>`
   transition: width 700ms var(--easing-emphasized);
 `;
 
-export function Tally({ items, color = '#4fd1ff' }: { items: { id: string; label: string; count: number }[]; color?: string }) {
+export function Tally({ items, color = 'var(--color-accent)' }: { items: { id: string; label: string; count: number }[]; color?: string }) {
   const max = Math.max(1, ...items.map((i) => i.count));
   const total = items.reduce((n, i) => n + i.count, 0);
   return (
@@ -605,12 +605,12 @@ const LiveRoot = styled.div<{ $active: boolean }>`
   position: relative;
   padding: 16px;
   border-radius: 12px;
-  border: 1px solid ${({ $active }) => ($active ? 'rgba(79, 209, 255, 0.45)' : 'var(--color-border-subtle)')};
+  border: 1px solid ${({ $active }) => ($active ? 'rgba(255, 77, 184, 0.45)' : 'var(--color-border-subtle)')};
   background: ${({ $active }) =>
     $active
-      ? 'linear-gradient(135deg, rgba(79, 209, 255, 0.1) 0%, rgba(79, 209, 255, 0.02) 60%), rgba(9, 12, 17, 0.6)'
+      ? 'linear-gradient(135deg, rgba(255, 77, 184, 0.1) 0%, rgba(255, 77, 184, 0.02) 60%), rgba(9, 12, 17, 0.6)'
       : 'rgba(9, 12, 17, 0.55)'};
-  box-shadow: ${({ $active }) => ($active ? '0 0 32px rgba(79, 209, 255, 0.12)' : 'none')};
+  box-shadow: ${({ $active }) => ($active ? '0 0 32px rgba(255, 77, 184, 0.12)' : 'none')};
   overflow: hidden;
 `;
 

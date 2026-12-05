@@ -21,7 +21,7 @@ export const BACKDROP_FADE_REACH = 900;
 const FADE_REACH = BACKDROP_FADE_REACH;
 
 const STROKE = '#94B0CC';
-const ACCENT = '#4FD1FF';
+const ACCENT = '#FF4DB8';
 
 /** Wanted tile size at distance d from the bottom-left corner: shrinks as d grows. */
 function targetSize(d: number): number {

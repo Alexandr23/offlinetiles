@@ -14,21 +14,22 @@ export const tokens = {
 
     borderSubtle: 'rgba(148, 176, 204, 0.12)',
     borderStrong: 'rgba(148, 176, 204, 0.24)',
-    borderActive: '#4fd1ff',
+    borderActive: '#FF4DB8',
 
     textPrimary: '#e8eef5',
     textSecondary: '#b6c4d4',
     textMuted: '#8a9bb0',
     textInverse: '#07090d',
 
-    accent: '#4fd1ff',
-    accentStrong: '#7fdfff',
-    accentMuted: 'rgba(79, 209, 255, 0.16)',
-    accentGlow: 'rgba(79, 209, 255, 0.35)',
+    /** Primary UI — same pink as the logo mark (buttons, focus, forms). */
+    accent: '#FF4DB8',
+    accentStrong: '#FF85D0',
+    accentMuted: 'rgba(255, 77, 184, 0.16)',
+    accentGlow: 'rgba(255, 77, 184, 0.35)',
 
-    /** Map selection shapes — soft pink, so they stand apart from the cyan UI and blue water. */
-    selection: '#ff85b3',
-    selectionStrong: '#ffb3d0',
+    /** Brand / map selection pink — same as the logo mark's pink end. */
+    selection: '#FF4DB8',
+    selectionStrong: '#FF85D0',
 
     success: '#3ddc97',
     successMuted: 'rgba(61, 220, 151, 0.16)',
@@ -38,8 +39,8 @@ export const tokens = {
     dangerMuted: 'rgba(255, 92, 108, 0.16)',
     info: '#8b9cff',
 
-    selectionFill: 'rgba(79, 209, 255, 0.12)',
-    selectionStroke: '#4fd1ff',
+    selectionFill: 'rgba(255, 77, 184, 0.12)',
+    selectionStroke: '#FF4DB8',
   },
   font: {
     sans: `"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`,
@@ -83,7 +84,7 @@ export const tokens = {
     sm: '0 1px 2px rgba(0, 0, 0, 0.4)',
     md: '0 6px 18px rgba(0, 0, 0, 0.45)',
     lg: '0 16px 40px rgba(0, 0, 0, 0.55)',
-    glow: '0 0 0 1px rgba(79, 209, 255, 0.45), 0 0 18px rgba(79, 209, 255, 0.25)',
+    glow: '0 0 0 1px rgba(255, 77, 184, 0.45), 0 0 18px rgba(255, 77, 184, 0.25)',
   },
   z: {
     map: 0,

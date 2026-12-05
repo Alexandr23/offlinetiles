@@ -67,9 +67,9 @@ export function useGenerateGate() {
   const limitMessage = !withinGenerationQuota
     ? 'No generations left on this account.'
     : areaOverLimit
-      ? `Area exceeds your limit of ${formatArea(limits!.maxAreaKm2!)}.`
+      ? `Max area ${formatArea(limits!.maxAreaKm2!)}`
       : tilesOverLimit
-        ? `Tile count exceeds your limit of ${limits!.maxTiles!.toLocaleString()}.`
+        ? `Max tiles ${limits!.maxTiles!.toLocaleString()}`
         : null;
 
   return {
@@ -82,8 +82,11 @@ export function useGenerateGate() {
     submit,
     canSubmit,
     limitMessage,
+    areaOverLimit,
+    tilesOverLimit,
     withinGenerationQuota,
     remaining: limits?.generationsRemaining ?? null,
     unlimited,
+    maxAreaKm2: limits?.maxAreaKm2 ?? null,
   };
 }

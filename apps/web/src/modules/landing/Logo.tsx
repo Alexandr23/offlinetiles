@@ -1,11 +1,16 @@
+import { useId } from 'react';
 import styled from 'styled-components';
+import { tokens } from '@/shared/styles/tokens';
 import { SITE } from './landing.content';
 import { landingTokens as t } from './landing.tokens';
 import { WORDMARK } from './wordmark';
 
+/** Brand ends: violet (bottom-left) → pink (top-right). */
+const PINK = tokens.color.selection;
+const VIOLET = t.violet;
+
 /** The four small tiles in the top-right corner. */
 const Small = styled.g`
-  fill: ${t.cut};
   transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
 `;
 
@@ -26,15 +31,39 @@ const Root = styled.span`
 
 /**
  * Three big map tiles, and where the fourth would be, four small ones: the tile pyramid in one
- * mark. Big tiles are the accent blue, small ones the selection pink. Same geometry as /favicon.svg.
+ * mark. Violet (bottom-left) → pink (top-right) glass gradient, sharp rectangles.
+ * Same geometry as /favicon.svg.
  */
 export function LogoMark({ size = 24 }: { size?: number }) {
+  const uid = useId().replace(/:/g, '');
+  const brand = `brand-${uid}`;
+  const sheen = `sheen-${uid}`;
+
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden focusable="false">
-      <path fill={t.accent} d="M3 3h12v12H3zM3 17h12v12H3zM17 17h12v12H17z" />
+      <defs>
+        <linearGradient id={brand} x1="3" y1="29" x2="29" y2="3" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#4C1D95" />
+          <stop offset={0.28} stopColor="#7C3AED" />
+          <stop offset={0.55} stopColor="#C026D3" />
+          <stop offset={0.78} stopColor="#F472B6" />
+          <stop offset="1" stopColor="#FF6BCB" />
+        </linearGradient>
+        <linearGradient id={sheen} x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#fff" stopOpacity={0.55} />
+          <stop offset={0.45} stopColor="#fff" stopOpacity={0.08} />
+          <stop offset="1" stopColor="#fff" stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <path fill={`url(#${brand})`} d="M3 3h12v12H3zM3 17h12v12H3zM17 17h12v12H17z" />
       <Small>
-        <path d="M17 3h5v5h-5zM24 3h5v5h-5zM17 10h5v5h-5zM24 10h5v5h-5z" />
+        <path fill={`url(#${brand})`} d="M17 3h5v5h-5zM24 3h5v5h-5zM17 10h5v5h-5zM24 10h5v5h-5z" />
       </Small>
+      <path
+        fill={`url(#${sheen})`}
+        d="M3 3h12v12H3zM3 17h12v12H3zM17 17h12v12H17zM17 3h5v5h-5zM24 3h5v5h-5zM17 10h5v5h-5zM24 10h5v5h-5z"
+        pointerEvents="none"
+      />
     </svg>
   );
 }
@@ -50,7 +79,7 @@ export function Wordmark({ height = 11 }: { height?: number }) {
       focusable="false"
     >
       <path fill="currentColor" d={WORDMARK.offline} />
-      <path fill={t.cut} d={WORDMARK.tiles} />
+      <path fill={VIOLET} d={WORDMARK.tiles} />
     </svg>
   );
 }
@@ -66,3 +95,6 @@ export function Logo({ size }: { size?: number }) {
 }
 
 export const LOGO_LABEL = `${SITE.name} home`;
+
+/** Exported for diagrams / accents that should match the mark. */
+export const logoColors = { pink: PINK, violet: VIOLET } as const;

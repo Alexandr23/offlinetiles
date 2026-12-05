@@ -61,12 +61,7 @@ export function PanelHeader({
   );
 }
 
-/** Marker used by the mobile sheet to animate collapse without `display: none`. */
-export const PANEL_BODY_ATTR = 'data-panel-body';
-
-export const PanelBody = styled.div.attrs(() => ({ [PANEL_BODY_ATTR]: '' }) as Record<string, string>)<{
-  $padded?: boolean;
-}>`
+export const PanelBody = styled.div<{ $padded?: boolean }>`
   flex: 1;
   min-height: 0;
   overflow-y: auto;

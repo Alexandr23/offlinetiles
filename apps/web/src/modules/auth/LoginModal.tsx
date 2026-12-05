@@ -32,7 +32,7 @@ const Backdrop = styled.div`
     padding-top: max(16px, calc(env(safe-area-inset-top, 0px) + 12vh));
   }
   background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(79, 209, 255, 0.12), transparent 55%), rgba(5, 8, 12, 0.78);
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 77, 184, 0.12), transparent 55%), rgba(5, 8, 12, 0.78);
   backdrop-filter: blur(10px) saturate(1.2);
   -webkit-backdrop-filter: blur(10px) saturate(1.2);
   animation: ${fadeIn} 180ms var(--easing-standard);
@@ -72,7 +72,7 @@ const Avatar = styled.div`
   place-items: center;
   background: var(--color-accent-muted);
   color: var(--color-accent);
-  border: 1px solid rgba(79, 209, 255, 0.25);
+  border: 1px solid rgba(255, 77, 184, 0.25);
 `;
 
 const Titles = styled.div`

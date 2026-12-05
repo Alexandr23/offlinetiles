@@ -4,16 +4,21 @@ import { Button } from '@/shared/components/Button';
 import { IconButton } from '@/shared/components/IconButton';
 import { IconChevronRight, IconRetry, IconSave } from '@/shared/components/Icons';
 import { Divider, Hint, PanelBody, PanelFooter, SectionLabel } from '@/shared/components/Panel';
+import { SheetAction, SheetHeader } from '@/shared/components/SheetHeader';
+import { useIsMobile } from '@/shared/hooks/useMediaQuery';
+import { mobile } from '@/shared/styles/responsive';
 import { selectCurrentStyleName, selectIsDirty, useStyleStore } from '../style.store';
 import { SavedStylesList } from './SavedStylesList';
 import { StyleEditor } from './StyleEditor';
-import { mobile } from '@/shared/styles/responsive';
 
 const BackRow = styled.div`
   display: flex;
   align-items: center;
   gap: 4px;
   margin-bottom: 12px;
+  ${mobile} {
+    display: none;
+  }
 `;
 
 const BackBtn = styled.button`
@@ -33,11 +38,6 @@ const BackBtn = styled.button`
   &:hover {
     color: var(--color-text-primary);
   }
-  ${mobile} {
-    min-height: 36px;
-    padding-right: 10px;
-    font-size: var(--font-size-md);
-  }
 `;
 
 const Current = styled.div`
@@ -50,6 +50,9 @@ const Current = styled.div`
   background: var(--color-surface2);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
+  ${mobile} {
+    display: none;
+  }
 `;
 
 const CurrentName = styled.div`
@@ -77,6 +80,19 @@ const Dirty = styled.span`
   letter-spacing: 0.08em;
 `;
 
+const DesktopHint = styled(Hint)`
+  margin-bottom: 12px;
+  ${mobile} {
+    display: none;
+  }
+`;
+
+const DesktopFooter = styled(PanelFooter)`
+  ${mobile} {
+    display: none;
+  }
+`;
+
 /**
  * Style create/edit form shown in place of the generation form.
  * Edits the working style live on the map; Save persists a custom style.
@@ -92,6 +108,7 @@ export function StyleForm() {
   const resetWorking = useStyleStore((s) => s.resetWorking);
   const saveCurrent = useStyleStore((s) => s.saveCurrent);
   const savedCount = useStyleStore((s) => s.savedStyles.length);
+  const isMobile = useIsMobile();
 
   const back = () => setGenerateView('generate');
 
@@ -109,8 +126,32 @@ export function StyleForm() {
     }
   };
 
+  const saveLabel = source.kind === 'saved' ? 'Save' : 'Save style';
+  const subtitle = dirty
+    ? 'Unsaved changes'
+    : source.kind === 'preset'
+      ? `Based on ${name}`
+      : 'Saved style';
+
   return (
     <>
+      {isMobile && (
+        <SheetHeader title={name} subtitle={subtitle} onBack={back} backLabel="Back to generate">
+          <SheetAction variant="quiet" disabled={!dirty} onClick={resetWorking} aria-label="Reset changes">
+            <IconRetry />
+          </SheetAction>
+          <SheetAction
+            disabled={!dirty && source.kind === 'saved'}
+            loading={saving}
+            onClick={onSave}
+            aria-label={saveLabel}
+          >
+            <IconSave />
+            {saveLabel}
+          </SheetAction>
+        </SheetHeader>
+      )}
+
       <PanelBody>
         <BackRow>
           <BackBtn type="button" onClick={back}>
@@ -131,12 +172,12 @@ export function StyleForm() {
           {dirty && <Dirty>MODIFIED</Dirty>}
         </Current>
 
-        <Hint style={{ marginBottom: 12 }}>
+        <DesktopHint>
           Adjust colours and visibility below. Save to keep a reusable custom style, or go back to use the changes for
           this generation only.
-        </Hint>
+        </DesktopHint>
 
-        <SectionLabel>Editor</SectionLabel>
+        {!isMobile && <SectionLabel>Editor</SectionLabel>}
         <StyleEditor />
 
         {savedCount > 0 && (
@@ -148,7 +189,7 @@ export function StyleForm() {
         )}
       </PanelBody>
 
-      <PanelFooter>
+      <DesktopFooter>
         <div style={{ display: 'flex', gap: 8 }}>
           <Button block variant="ghost" onClick={back}>
             Cancel
@@ -169,7 +210,7 @@ export function StyleForm() {
             Save as new style…
           </Button>
         )}
-      </PanelFooter>
+      </DesktopFooter>
     </>
   );
 }

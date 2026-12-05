@@ -12,7 +12,7 @@ const Root = styled.div`
   display: grid;
   place-items: center;
   background:
-    radial-gradient(ellipse at 30% 20%, rgba(79, 209, 255, 0.06), transparent 50%),
+    radial-gradient(ellipse at 30% 20%, rgba(255, 77, 184, 0.06), transparent 50%),
     linear-gradient(var(--color-border-subtle) 1px, transparent 1px) 0 0 / 48px 48px,
     linear-gradient(90deg, var(--color-border-subtle) 1px, transparent 1px) 0 0 / 48px 48px,
     var(--color-background);

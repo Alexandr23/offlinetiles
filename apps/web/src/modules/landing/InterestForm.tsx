@@ -89,7 +89,7 @@ const control = css`
   border: 0;
   border-bottom: 1px solid ${t.lineStrong};
   border-radius: 0;
-  background: rgba(79, 209, 255, 0.04);
+  background: ${t.accentMuted};
   color: ${t.text};
   font: 400 14px ${t.fontDisplay};
   letter-spacing: 0.02em;
@@ -102,11 +102,11 @@ const control = css`
     color: ${t.textMuted};
   }
   &:hover {
-    background: rgba(79, 209, 255, 0.07);
+    background: rgba(255, 77, 184, 0.1);
   }
   &:focus-visible {
     border-bottom-color: ${t.accent};
-    background: rgba(79, 209, 255, 0.09);
+    background: rgba(255, 77, 184, 0.14);
     box-shadow: inset 3px 0 0 ${t.accent};
   }
   &[aria-invalid='true'] {
@@ -194,7 +194,7 @@ const Chip = styled.label`
     cursor: pointer;
   }
   &:hover {
-    background: rgba(79, 209, 255, 0.12);
+    background: rgba(255, 77, 184, 0.12);
     color: ${t.text};
   }
   &:has(input:checked) {
