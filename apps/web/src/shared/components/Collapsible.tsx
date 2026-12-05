@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { IconChevronRight } from './Icons';
+import { mobile } from '@/shared/styles/responsive';
 
 const Root = styled.div`
   border-bottom: 1px solid var(--color-border-subtle);
@@ -25,6 +26,10 @@ const Header = styled.button<{ $open: boolean }>`
   transition: color var(--duration-fast) var(--easing-standard);
   &:hover {
     color: var(--color-accent);
+  }
+  ${mobile} {
+    height: 46px;
+    font-size: var(--font-size-md);
   }
   svg {
     width: 14px;

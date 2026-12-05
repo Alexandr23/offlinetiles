@@ -7,6 +7,7 @@ import { consumeLandingHandoff } from '@/modules/landing/handoff';
 import { useMapStore } from '@/modules/map/map.store';
 import { useStyleStore } from '@/modules/style-editor/style.store';
 import { useUiStore } from '@/modules/ui/ui.store';
+import { fitPadding } from '@/shared/utils/viewport';
 import { AppShell } from './layout/AppShell';
 
 const DATASET_POLL_MS = 5000;
@@ -25,8 +26,15 @@ export function EditorPage() {
   useEffect(() => {
     document.body.dataset.scroll = 'locked';
     document.title = 'OfflineTiles Editor';
+    // Let the editor draw edge to edge on notched phones (safe-area insets keep controls clear).
+    const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    const originalViewport = viewport?.content ?? null;
+    if (viewport && !viewport.content.includes('viewport-fit')) {
+      viewport.content = `${viewport.content}, viewport-fit=cover`;
+    }
     return () => {
       delete document.body.dataset.scroll;
+      if (viewport && originalViewport !== null) viewport.content = originalViewport;
     };
   }, []);
 
@@ -53,7 +61,7 @@ export function EditorPage() {
     useStyleStore.getState().applyPreset(handoff.presetId);
     useGenerateStore.getState().setContent(handoff.content);
     useDrawingStore.getState().loadSelection(handoff.selection);
-    useUiStore.getState().setRightTab('generate');
+    useUiStore.getState().setStep('style');
     useUiStore.getState().pushToast({
       tone: 'info',
       title: 'Area loaded',
@@ -66,12 +74,12 @@ export function EditorPage() {
     if (!pendingFit.current) return;
     const unsub = useMapStore.subscribe((state) => {
       if (!state.loaded || !state.map || !pendingFit.current) return;
-      state.map.fitBounds(pendingFit.current, { padding: 80, duration: 700 });
+      state.map.fitBounds(pendingFit.current, { padding: fitPadding(80), duration: 700 });
       pendingFit.current = null;
     });
     const { map, loaded } = useMapStore.getState();
     if (loaded && map && pendingFit.current) {
-      map.fitBounds(pendingFit.current, { padding: 80, duration: 700 });
+      map.fitBounds(pendingFit.current, { padding: fitPadding(80), duration: 700 });
       pendingFit.current = null;
     }
     return unsub;

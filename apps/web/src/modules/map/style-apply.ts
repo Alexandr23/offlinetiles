@@ -8,6 +8,38 @@ function isOverlayId(id: string): boolean {
   return OVERLAY_PREFIXES.some((p) => id.startsWith(p));
 }
 
+/** Turn `/api/...` into an absolute URL for the current page origin (LAN IP, localhost, prod). */
+function absolutize(url: string, origin: string): string {
+  if (!url.startsWith('/')) return url;
+  return `${origin}${url}`;
+}
+
+/**
+ * MapLibre's tile worker builds `new Request(url)` without a base, so path-only URLs like
+ * `/api/tiles/...` throw. Styles are authored with origin-relative paths; expand them to the
+ * page origin before `setStyle` so opening via `http://192.168.x.x:5173` works.
+ */
+export function absolutizeStyleUrls(style: MapLibreStyle, origin = typeof window !== 'undefined' ? window.location.origin : ''): MapLibreStyle {
+  if (!origin) return style;
+
+  const sources: MapLibreStyle['sources'] = {};
+  for (const [id, source] of Object.entries(style.sources)) {
+    const copy = { ...source } as Record<string, unknown>;
+    if (typeof copy.url === 'string') copy.url = absolutize(copy.url, origin);
+    if (Array.isArray(copy.tiles)) {
+      copy.tiles = copy.tiles.map((t) => (typeof t === 'string' ? absolutize(t, origin) : t));
+    }
+    sources[id] = copy as MapLibreStyle['sources'][string];
+  }
+
+  return {
+    ...style,
+    sources,
+    glyphs: style.glyphs ? absolutize(style.glyphs, origin) : style.glyphs,
+    sprite: typeof style.sprite === 'string' ? absolutize(style.sprite, origin) : style.sprite,
+  };
+}
+
 /**
  * Applies a new style with MapLibre's diffing, while keeping overlay sources and
  * layers (drawing tools) that are not part of the authored style.
@@ -20,7 +52,8 @@ export function applyStylePreservingOverlays(map: maplibregl.Map, style: MapLibr
     current = undefined;
   }
 
-  const next = { ...style, sources: { ...style.sources }, layers: [...style.layers] } as maplibregl.StyleSpecification;
+  const resolved = absolutizeStyleUrls(style);
+  const next = { ...resolved, sources: { ...resolved.sources }, layers: [...resolved.layers] } as maplibregl.StyleSpecification;
 
   if (current) {
     for (const [id, source] of Object.entries(current.sources ?? {})) {

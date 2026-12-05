@@ -17,6 +17,11 @@ export const GlobalStyle = createGlobalStyle`
     padding: 0;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
     background: var(--color-background);
     color: var(--color-text-primary);
@@ -45,6 +50,11 @@ export const GlobalStyle = createGlobalStyle`
   }
   body[data-scroll='locked'] {
     overflow: hidden;
+    /* The editor owns every gesture: no pull-to-refresh or rubber-banding behind the map. */
+    overscroll-behavior: none;
+  }
+  html:has(body[data-scroll='locked']) {
+    overscroll-behavior: none;
   }
 
   button, input, select, textarea {
@@ -57,6 +67,9 @@ export const GlobalStyle = createGlobalStyle`
     border: 0;
     background: none;
     padding: 0;
+    /* No 300ms tap delay or double-tap zoom on controls. */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   a {
@@ -106,6 +119,11 @@ export const GlobalStyle = createGlobalStyle`
   }
   .maplibregl-canvas {
     outline: none;
+  }
+  @media (max-width: 768px) {
+    .maplibregl-ctrl-attrib {
+      font-size: 11px !important;
+    }
   }
 
   @keyframes me-fade-in {

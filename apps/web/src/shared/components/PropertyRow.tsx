@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
+import { mobile } from '@/shared/styles/responsive';
 
 const Row = styled.div`
   display: grid;
@@ -8,6 +9,9 @@ const Row = styled.div`
   gap: 12px;
   min-height: 30px;
   padding: 2px 0;
+  ${mobile} {
+    min-height: 46px;
+  }
 `;
 
 const Label = styled.span`
@@ -37,6 +41,9 @@ const Value = styled.span`
 
 const SliderWrap = styled.div`
   width: 110px;
+  ${mobile} {
+    width: 150px;
+  }
 `;
 
 export function PropertyRow({ label, children, value }: { label: ReactNode; children: ReactNode; value?: ReactNode }) {
@@ -51,7 +58,15 @@ export function PropertyRow({ label, children, value }: { label: ReactNode; chil
   );
 }
 
-export function SliderPropertyRow({ label, children, value }: { label: ReactNode; children: ReactNode; value: ReactNode }) {
+export function SliderPropertyRow({
+  label,
+  children,
+  value,
+}: {
+  label: ReactNode;
+  children: ReactNode;
+  value: ReactNode;
+}) {
   return (
     <Row>
       <Label>{label}</Label>

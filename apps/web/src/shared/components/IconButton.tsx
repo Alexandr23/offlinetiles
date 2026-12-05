@@ -1,6 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import styled, { css } from 'styled-components';
 import { Tooltip } from './Tooltip';
+import { mobile } from '@/shared/styles/responsive';
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
@@ -66,6 +67,16 @@ const Root = styled.button<{ $active: boolean; $size: number; $tone: 'default' |
     width: ${({ $size }) => Math.round($size * 0.58)}px;
     height: ${({ $size }) => Math.round($size * 0.58)}px;
   }
+
+  /* Touch: grow small icon buttons to a comfortable tap target. */
+  ${mobile} {
+    min-width: 36px;
+    min-height: 36px;
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
 `;
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
@@ -74,7 +85,16 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
 ) {
   return (
     <Tooltip content={label} side={tooltipSide}>
-      <Root ref={ref} aria-label={label} aria-pressed={active || undefined} $active={active} $size={sizes[size]} $tone={tone} type="button" {...rest}>
+      <Root
+        ref={ref}
+        aria-label={label}
+        aria-pressed={active || undefined}
+        $active={active}
+        $size={sizes[size]}
+        $tone={tone}
+        type="button"
+        {...rest}
+      >
         {children}
       </Root>
     </Tooltip>

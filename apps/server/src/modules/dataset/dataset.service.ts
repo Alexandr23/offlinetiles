@@ -223,14 +223,19 @@ export class DatasetService {
     };
   }
 
-  /** TileJSON for MapLibre vector source pointing at the tile endpoint. */
+  /**
+   * TileJSON for the MapLibre preview source.
+   * `baseUrl` must be the browser-facing origin (e.g. `http://192.168.1.10:5173` via Vite),
+   * not the API's loopback address — MapLibre rejects path-only tile URLs in `Request`.
+   */
   getTileJson(baseUrl: string): Record<string, unknown> {
     const { header, metadata } = this.requireOpen();
+    const origin = baseUrl.replace(/\/$/, '');
     return {
       tilejson: '3.0.0',
       name: (metadata.name as string | undefined) ?? 'master',
       scheme: 'xyz',
-      tiles: [`${baseUrl}/api/tiles/{z}/{x}/{y}.pbf`],
+      tiles: [`${origin}/api/tiles/{z}/{x}/{y}.pbf`],
       vector_layers: metadata.vector_layers ?? [],
       attribution: (metadata.attribution as string | undefined) ?? '© OpenStreetMap contributors',
       minzoom: header.minZoom,

@@ -56,6 +56,8 @@ export function Tooltip({ content, side = 'bottom', children, delay = 280 }: Too
   const anchor = useRef<HTMLElement | null>(null);
 
   const show = useCallback(() => {
+    // Touch has no hover: tapping would leave the bubble stuck on screen.
+    if (window.matchMedia('(hover: none)').matches) return;
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       const el = anchor.current;

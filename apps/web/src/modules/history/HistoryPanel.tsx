@@ -12,6 +12,7 @@ import { IconCopy, IconDownload, IconRetry, IconTrash } from '@/shared/component
 import { PanelBody } from '@/shared/components/Panel';
 import { EmptyState, Skeleton } from '@/shared/components/Skeleton';
 import { api } from '@/shared/api/endpoints';
+import { fitPadding } from '@/shared/utils/viewport';
 import { formatBytes, formatDuration, formatInt, formatRelative } from '@/shared/utils/format';
 import { geometryBounds } from '@map-exporter/contracts';
 
@@ -59,8 +60,9 @@ export function HistoryPanel() {
     useGenerateStore.getState().populateFrom(job);
     useDrawingStore.getState().loadSelection(job.selection);
     const map = useMapStore.getState().map;
-    if (map) map.fitBounds(geometryBounds(job.selection.geometry), { padding: 80, duration: 600 });
+    if (map) map.fitBounds(geometryBounds(job.selection.geometry), { padding: fitPadding(80), duration: 600 });
     setRightTab('generate');
+    useUiStore.getState().setStep('export');
     pushToast({ tone: 'info', title: 'Settings loaded', message: `${job.name} — adjust and generate` });
   };
 
@@ -113,7 +115,12 @@ export function HistoryPanel() {
               actions={
                 <>
                   {job.status === 'COMPLETED' && job.hasArtifact && (
-                    <IconButton label="Download map.mbtiles" size="sm" tone="accent" onClick={() => window.open(api.generations.downloadUrl(job.id), '_blank')}>
+                    <IconButton
+                      label="Download map.mbtiles"
+                      size="sm"
+                      tone="accent"
+                      onClick={() => window.open(api.generations.downloadUrl(job.id), '_blank')}
+                    >
                       <IconDownload />
                     </IconButton>
                   )}

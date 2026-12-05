@@ -1,8 +1,10 @@
 import styled, { css } from 'styled-components';
-import { IconCheck, IconUser } from '@/shared/components/Icons';
+import { IconCheck, IconPlus, IconUser } from '@/shared/components/Icons';
+import { useUiStore } from '@/modules/ui/ui.store';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { PRESETS, swatchesOf, type StyleSwatches } from '../presets';
 import { useStyleStore } from '../style.store';
+import { mobile } from '@/shared/styles/responsive';
 
 const Grid = styled.div`
   display: grid;
@@ -17,7 +19,7 @@ const Card = styled.button<{ $active: boolean }>`
   border: 1px solid ${({ $active }) => ($active ? 'var(--color-accent)' : 'var(--color-border-subtle)')};
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: var(--color-surface-2);
+  background: var(--color-surface2);
   text-align: left;
   transition:
     border-color var(--duration-fast) var(--easing-standard),
@@ -38,6 +40,9 @@ const Preview = styled.div`
   position: relative;
   height: 36px;
   overflow: hidden;
+  ${mobile} {
+    height: 44px;
+  }
 `;
 
 const Name = styled.div<{ $custom: boolean }>`
@@ -51,10 +56,14 @@ const Name = styled.div<{ $custom: boolean }>`
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: ${({ $custom }) => ($custom ? 'var(--color-accent)' : 'var(--color-text-secondary)')};
-  background: var(--color-surface-1);
+  background: var(--color-surface1);
   border-top: 1px solid var(--color-border-subtle);
   min-width: 0;
   line-height: 1.2;
+  ${mobile} {
+    padding: 5px 6px;
+    font-size: 10px;
+  }
 `;
 
 const NameLabel = styled.span`
@@ -78,6 +87,37 @@ const NameMeta = styled.span`
   flex-shrink: 0;
   svg {
     color: var(--color-accent);
+  }
+`;
+
+const CreateCard = styled.button`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 100%;
+  padding: 8px 4px;
+  border: 1px dashed var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 9px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard),
+    background var(--duration-fast) var(--easing-standard);
+  &:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    background: var(--color-accent-muted);
+  }
+  ${mobile} {
+    font-size: 10px;
+    gap: 6px;
   }
 `;
 
@@ -139,6 +179,7 @@ export function StylePicker() {
   const savedStatus = useStyleStore((s) => s.savedStatus);
   const applyPreset = useStyleStore((s) => s.applyPreset);
   const applySaved = useStyleStore((s) => s.applySaved);
+  const setGenerateView = useUiStore((s) => s.setGenerateView);
 
   const activePresetId = source.kind === 'preset' ? source.presetId : null;
   const activeSavedId = source.kind === 'saved' ? source.styleId : null;
@@ -169,6 +210,10 @@ export function StylePicker() {
               onSelect={() => applySaved(s.id)}
             />
           ))}
+      <CreateCard type="button" aria-label="Create custom style" title="Create custom style" onClick={() => setGenerateView('style')}>
+        <IconPlus size={18} />
+        Create
+      </CreateCard>
     </Grid>
   );
 }

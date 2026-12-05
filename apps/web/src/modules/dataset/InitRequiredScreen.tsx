@@ -4,6 +4,7 @@ import { Button } from '@/shared/components/Button';
 import { IconRetry } from '@/shared/components/Icons';
 import { Mono } from '@/shared/components/Panel';
 import { StatusIndicator } from '@/shared/components/StatusIndicator';
+import { mobile } from '@/shared/styles/responsive';
 
 const Root = styled.div`
   position: absolute;
@@ -22,11 +23,14 @@ const Card = styled.div`
   width: min(520px, calc(100% - 32px));
   min-width: 0;
   padding: 28px 32px;
-  background: var(--color-surface-2);
+  background: var(--color-surface2);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   animation: me-slide-up var(--duration-slow) var(--easing-emphasized);
+  ${mobile} {
+    padding: 20px;
+  }
 `;
 
 const Title = styled.h1`
@@ -51,7 +55,7 @@ const Detail = styled.p`
 const Code = styled.pre`
   margin: 0 0 18px;
   padding: 12px 14px;
-  background: var(--color-surface-1);
+  background: var(--color-surface1);
   border: 1px solid var(--color-border-subtle);
   border-left: 2px solid var(--color-accent);
   border-radius: var(--radius-md);
@@ -60,6 +64,9 @@ const Code = styled.pre`
   line-height: 1.7;
   color: var(--color-text-primary);
   overflow-x: auto;
+  ${mobile} {
+    font-size: var(--font-size-sm);
+  }
   span {
     color: var(--color-text-muted);
   }
@@ -82,7 +89,11 @@ export function InitRequiredScreen({
 
   const tone = connecting ? 'active' : unreachable ? 'danger' : 'warning';
   const label = connecting ? 'Loading dataset' : unreachable ? 'API unreachable' : 'Dataset not initialized';
-  const title = connecting ? 'Connecting to local map' : unreachable ? 'Backend is not responding' : 'Initialize a map dataset';
+  const title = connecting
+    ? 'Connecting to local map'
+    : unreachable
+      ? 'Backend is not responding'
+      : 'Initialize a map dataset';
   const text = connecting
     ? 'Checking the API and master.pmtiles. The map appears here as soon as the dataset is ready.'
     : unreachable

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import styled from 'styled-components';
 import { IconButton } from './IconButton';
 import { IconClear } from './Icons';
+import { mobile } from '@/shared/styles/responsive';
 
 const Backdrop = styled.div`
   position: fixed;
@@ -12,11 +13,14 @@ const Backdrop = styled.div`
   place-items: center;
   background: var(--color-overlay);
   animation: me-fade-in var(--duration-base) var(--easing-standard);
+  ${mobile} {
+    place-items: end center;
+  }
 `;
 
 const Dialog = styled.div<{ $width: number }>`
   width: min(${({ $width }) => $width}px, calc(100vw - 32px));
-  background: var(--color-surface-2);
+  background: var(--color-surface2);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
@@ -24,6 +28,16 @@ const Dialog = styled.div<{ $width: number }>`
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 64px);
+  ${mobile} {
+    width: 100%;
+    max-height: 88vh;
+    border-radius: 18px 18px 0 0;
+    border-bottom: 0;
+    animation: me-slide-up var(--duration-slow) var(--easing-emphasized);
+    @supports (height: 1dvh) {
+      max-height: 88dvh;
+    }
+  }
 `;
 
 const Head = styled.div`
@@ -52,6 +66,12 @@ const Foot = styled.div`
   gap: 8px;
   padding: 12px 16px;
   border-top: 1px solid var(--color-border-subtle);
+  ${mobile} {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    > button {
+      flex: 1;
+    }
+  }
 `;
 
 export function Modal({

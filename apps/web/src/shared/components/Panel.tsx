@@ -5,7 +5,7 @@ export const Panel = styled.section`
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--color-surface-1);
+  background: var(--color-surface1);
   border-color: var(--color-border-subtle);
 `;
 
@@ -44,7 +44,12 @@ const HeaderActions = styled.div`
   gap: 4px;
 `;
 
-export function PanelHeader({ title, icon, actions, ...rest }: { title: ReactNode; icon?: ReactNode; actions?: ReactNode } & HTMLAttributes<HTMLElement>) {
+export function PanelHeader({
+  title,
+  icon,
+  actions,
+  ...rest
+}: { title: ReactNode; icon?: ReactNode; actions?: ReactNode } & HTMLAttributes<HTMLElement>) {
   return (
     <HeaderRoot {...rest}>
       <HeaderTitle>
@@ -56,7 +61,12 @@ export function PanelHeader({ title, icon, actions, ...rest }: { title: ReactNod
   );
 }
 
-export const PanelBody = styled.div<{ $padded?: boolean }>`
+/** Marker used by the mobile sheet to animate collapse without `display: none`. */
+export const PANEL_BODY_ATTR = 'data-panel-body';
+
+export const PanelBody = styled.div.attrs(() => ({ [PANEL_BODY_ATTR]: '' }) as Record<string, string>)<{
+  $padded?: boolean;
+}>`
   flex: 1;
   min-height: 0;
   overflow-y: auto;

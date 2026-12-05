@@ -1,5 +1,6 @@
 import { useCallback, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import styled, { css } from 'styled-components';
+import { mobile } from '@/shared/styles/responsive';
 
 type SliderSize = 'md' | 'lg';
 
@@ -17,10 +18,13 @@ const Track = styled.div<{ $size: SliderSize; $boxed: boolean }>`
     $boxed
       ? css`
           height: 30px;
-          background: var(--color-surface-1);
+          background: var(--color-surface1);
           border: 1px solid var(--color-border-subtle);
           border-radius: var(--radius-md);
           overflow: hidden;
+          ${mobile} {
+            height: 44px;
+          }
         `
       : css`
           height: ${$size === 'lg' ? 32 : 20}px;
@@ -33,6 +37,12 @@ const Track = styled.div<{ $size: SliderSize; $boxed: boolean }>`
             background: var(--color-surface-active);
             border-radius: 2px;
           }
+          ${mobile} {
+            height: 40px;
+            &::before {
+              height: 4px;
+            }
+          }
         `}
 `;
 
@@ -42,6 +52,9 @@ const Fill = styled.div<{ $size: SliderSize }>`
   background: var(--color-accent);
   border-radius: 2px;
   pointer-events: none;
+  ${mobile} {
+    height: 4px;
+  }
 `;
 
 const Thumb = styled.div<{ $size: SliderSize; $boxed: boolean }>`
@@ -73,26 +86,36 @@ const Thumb = styled.div<{ $size: SliderSize; $boxed: boolean }>`
             background: var(--color-accent-strong);
             box-shadow: var(--shadow-glow);
           }
+          ${mobile} {
+            font-size: 13px;
+          }
         `
       : css`
           border-radius: 50%;
           background: var(--color-text-primary);
           border: 2px solid var(--color-accent);
-          ${$size === 'lg'
-            ? css`
-                width: 18px;
-                height: 18px;
-                margin-left: -9px;
-              `
-            : css`
-                width: 10px;
-                height: 10px;
-                margin-left: -5px;
-              `}
+          ${
+            $size === 'lg'
+              ? css`
+                  width: 18px;
+                  height: 18px;
+                  margin-left: -9px;
+                `
+              : css`
+                  width: 10px;
+                  height: 10px;
+                  margin-left: -5px;
+                `
+          }
           ${Track}:hover &,
           &:focus-visible {
             box-shadow: 0 0 0 4px var(--color-accent-muted);
             transform: scale(1.1);
+          }
+          ${mobile} {
+            width: 24px;
+            height: 24px;
+            margin-left: -12px;
           }
         `}
 `;

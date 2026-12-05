@@ -16,6 +16,11 @@ interface CountryIndexFile {
 let cache: CountryRecord[] | null = null;
 let loadPromise: Promise<CountryRecord[]> | null = null;
 
+/** Already-loaded list, or null before the first successful fetch. */
+export function getCachedCountries(): CountryRecord[] | null {
+  return cache;
+}
+
 /** Lazy-load Natural Earth–derived country polygons (public/data/countries.json). */
 export async function loadCountries(): Promise<CountryRecord[]> {
   if (cache) return cache;

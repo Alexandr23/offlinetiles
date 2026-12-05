@@ -1,4 +1,4 @@
-import type { Polygon, SelectionGeometry } from '@map-exporter/contracts';
+import { geometryBounds, type Polygon, type SelectionGeometry } from '@map-exporter/contracts';
 import { useEffect, useRef } from 'react';
 import { TerraDraw, TerraDrawPolygonMode, TerraDrawRectangleMode, TerraDrawSelectMode } from 'terra-draw';
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
@@ -71,11 +71,28 @@ export function useTerraDraw(): void {
   useEffect(() => {
     if (!map || !loaded) return;
 
+    // Fingers wobble more than a mouse: the default 8px drawing threshold turns a tap into a
+    // drag that immediately finishes a zero-size rectangle. Keep taps as click–click on touch.
+    const touchDrawing = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
     const draw = new TerraDraw({
-      adapter: new TerraDrawMapLibreGLAdapter({ map, coordinatePrecision: 6 }),
+      adapter: new TerraDrawMapLibreGLAdapter({
+        map,
+        coordinatePrecision: 6,
+        minPixelDragDistanceDrawing: touchDrawing ? 28 : 8,
+      }),
       modes: [
-        // Accept both click–move–click and press–drag–release.
-        new TerraDrawRectangleMode({ drawInteraction: 'click-move-or-drag', styles: { ...featureStyles() } }),
+        // Accept both click–click and press–drag–release. Coordinate points mark the first corner
+        // so a tap is visible before the opposite corner is placed (critical on touch, where there
+        // is no hover/mousemove between taps).
+        new TerraDrawRectangleMode({
+          drawInteraction: 'click-move-or-drag',
+          showCoordinatePoints: true,
+          styles: {
+            ...featureStyles(),
+            ...pointStyles('coordinatePoint'),
+          },
+        }),
         new TerraDrawPolygonMode({
           // Show every vertex while drawing — closing point alone was easy to miss.
           showCoordinatePoints: true,
@@ -381,6 +398,24 @@ export function useTerraDraw(): void {
 
     draw.on('finish', (id, context) => {
       if (context.action === 'draw') {
+        const finished = selectionPolygons().find((f) => f.id === id);
+        // Accidental micro-drags can finish a near-zero rectangle; discard and stay drawing
+        // so the next tap can place a real opposite corner (or the user can drag again).
+        if (finished?.geometry.type === 'Polygon') {
+          const [minX, minY, maxX, maxY] = geometryBounds(finished.geometry as SelectionGeometry);
+          const span = Math.hypot(maxX - minX, maxY - minY);
+          if (span < 1e-7) {
+            suppressSync = true;
+            try {
+              draw.removeFeatures([id]);
+            } finally {
+              suppressSync = false;
+            }
+            const tool = store.getState().tool;
+            if (tool === 'rectangle' || tool === 'polygon') draw.setMode(tool);
+            return;
+          }
+        }
         // Keep only the newest drawn feature for freehand tools.
         for (const f of selectionPolygons()) {
           if (f.id !== id && f.id !== undefined) draw.removeFeatures([f.id]);

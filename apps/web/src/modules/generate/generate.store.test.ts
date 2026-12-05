@@ -11,7 +11,7 @@ describe('generate store', () => {
       container: 'mbtiles',
       minZoom: 8,
       maxZoom: 14,
-      tileSize: 256,
+      tileSize: 512,
       estimate: null,
       estimateStatus: 'idle',
       estimateError: null,

@@ -7,6 +7,7 @@ import { Divider, Hint, PanelBody, PanelFooter, SectionLabel } from '@/shared/co
 import { selectCurrentStyleName, selectIsDirty, useStyleStore } from '../style.store';
 import { SavedStylesList } from './SavedStylesList';
 import { StyleEditor } from './StyleEditor';
+import { mobile } from '@/shared/styles/responsive';
 
 const BackRow = styled.div`
   display: flex;
@@ -32,6 +33,11 @@ const BackBtn = styled.button`
   &:hover {
     color: var(--color-text-primary);
   }
+  ${mobile} {
+    min-height: 36px;
+    padding-right: 10px;
+    font-size: var(--font-size-md);
+  }
 `;
 
 const Current = styled.div`
@@ -41,7 +47,7 @@ const Current = styled.div`
   gap: 8px;
   margin-bottom: 12px;
   padding: 8px 10px;
-  background: var(--color-surface-2);
+  background: var(--color-surface2);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
 `;
@@ -126,7 +132,8 @@ export function StyleForm() {
         </Current>
 
         <Hint style={{ marginBottom: 12 }}>
-          Adjust colours and visibility below. Save to keep a reusable custom style, or go back to use the changes for this generation only.
+          Adjust colours and visibility below. Save to keep a reusable custom style, or go back to use the changes for
+          this generation only.
         </Hint>
 
         <SectionLabel>Editor</SectionLabel>

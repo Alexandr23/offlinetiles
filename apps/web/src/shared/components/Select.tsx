@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import styled, { css } from 'styled-components';
 import { IconCheck, IconChevronDown } from './Icons';
+import { mobile } from '@/shared/styles/responsive';
 
 export interface SelectOption<T extends string> {
   value: T;
@@ -34,7 +35,7 @@ const Trigger = styled.button<{ $open: boolean; $size: 'sm' | 'md'; $block: bool
     css`
       width: 100%;
     `}
-  background: var(--color-surface-1);
+  background: var(--color-surface1);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
   color: var(--color-text-primary);
@@ -57,6 +58,10 @@ const Trigger = styled.button<{ $open: boolean; $size: 'sm' | 'md'; $block: bool
     transition: transform var(--duration-base) var(--easing-standard);
     transform: rotate(${({ $open }) => ($open ? 180 : 0)}deg);
   }
+  ${mobile} {
+    height: ${({ $size }) => ($size === 'sm' ? 34 : 40)}px;
+    font-size: var(--font-size-lg);
+  }
 `;
 
 const Menu = styled.ul`
@@ -68,7 +73,7 @@ const Menu = styled.ul`
   margin: 0;
   padding: 4px;
   list-style: none;
-  background: var(--color-surface-3);
+  background: var(--color-surface3);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
@@ -113,6 +118,10 @@ const Item = styled.li<{ $selected: boolean; $disabled: boolean }>`
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
   }
+  ${mobile} {
+    padding: 10px;
+    font-size: var(--font-size-lg);
+  }
 `;
 
 const Wrapper = styled.div<{ $block: boolean }>`
@@ -120,7 +129,15 @@ const Wrapper = styled.div<{ $block: boolean }>`
   display: ${({ $block }) => ($block ? 'block' : 'inline-block')};
 `;
 
-export function Select<T extends string>({ value, options, onChange, placeholder = 'Select…', size = 'md', block = false, ...rest }: SelectProps<T>) {
+export function Select<T extends string>({
+  value,
+  options,
+  onChange,
+  placeholder = 'Select…',
+  size = 'md',
+  block = false,
+  ...rest
+}: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<number>(-1);
   const root = useRef<HTMLDivElement>(null);
@@ -128,16 +145,16 @@ export function Select<T extends string>({ value, options, onChange, placeholder
 
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
-    document.addEventListener('mousedown', onDown);
+    document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey);
     };
   }, [open]);

@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { mobile } from '@/shared/styles/responsive';
 
 const Root = styled.button<{ $on: boolean; $size: 'sm' | 'md' }>`
   position: relative;
@@ -30,6 +31,15 @@ const Root = styled.button<{ $on: boolean; $size: 'sm' | 'md' }>`
   &:disabled {
     opacity: 0.4;
     cursor: not-allowed;
+  }
+
+  /* Extend the hit area on touch without changing the visual size. */
+  ${mobile} {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -10px -6px;
+    }
   }
 `;
 

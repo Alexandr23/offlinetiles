@@ -23,7 +23,7 @@ const Row = styled.li<{ $active: boolean }>`
   padding: 6px 6px 6px 10px;
   border: 1px solid ${({ $active }) => ($active ? 'var(--color-accent)' : 'var(--color-border-subtle)')};
   border-radius: var(--radius-md);
-  background: var(--color-surface-2);
+  background: var(--color-surface2);
   transition:
     border-color var(--duration-fast) var(--easing-standard),
     background var(--duration-fast) var(--easing-standard);
@@ -65,6 +65,9 @@ const Actions = styled.div`
   opacity: 0.6;
   transition: opacity var(--duration-fast);
   ${Row}:hover & {
+    opacity: 1;
+  }
+  @media (hover: none) {
     opacity: 1;
   }
 `;
@@ -120,7 +123,11 @@ export function SavedStylesList() {
             <IconButton
               label="Duplicate"
               size="sm"
-              onClick={() => duplicate(s.id).then(() => pushToast({ tone: 'success', title: 'Style duplicated' })).catch((e) => toastError('Duplicate failed', e))}
+              onClick={() =>
+                duplicate(s.id)
+                  .then(() => pushToast({ tone: 'success', title: 'Style duplicated' }))
+                  .catch((e) => toastError('Duplicate failed', e))
+              }
             >
               <IconCopy />
             </IconButton>
@@ -128,7 +135,11 @@ export function SavedStylesList() {
               label="Delete"
               size="sm"
               tone="danger"
-              onClick={() => remove(s.id).then(() => pushToast({ tone: 'info', title: `Deleted “${s.name}”` })).catch((e) => toastError('Delete failed', e))}
+              onClick={() =>
+                remove(s.id)
+                  .then(() => pushToast({ tone: 'info', title: `Deleted “${s.name}”` }))
+                  .catch((e) => toastError('Delete failed', e))
+              }
             >
               <IconTrash />
             </IconButton>

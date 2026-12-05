@@ -4,7 +4,7 @@ export const Skeleton = styled.div<{ $w?: string; $h?: string }>`
   width: ${({ $w = '100%' }) => $w};
   height: ${({ $h = '12px' }) => $h};
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, var(--color-surface-2) 25%, var(--color-surface-3) 50%, var(--color-surface-2) 75%);
+  background: linear-gradient(90deg, var(--color-surface2) 25%, var(--color-surface3) 50%, var(--color-surface2) 75%);
   background-size: 200% 100%;
   animation: me-shimmer 1.4s linear infinite;
 `;

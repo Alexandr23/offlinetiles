@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import styled from 'styled-components';
+import { mobile } from '@/shared/styles/responsive';
 
 export interface SegmentOption<T extends string> {
   value: T;
@@ -24,10 +25,13 @@ const Root = styled.div<{ $block: boolean; $size: 'sm' | 'md' }>`
   grid-auto-columns: 1fr;
   height: ${({ $size }) => ($size === 'sm' ? 24 : 30)}px;
   padding: 2px;
-  background: var(--color-surface-1);
+  background: var(--color-surface1);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
   isolation: isolate;
+  ${mobile} {
+    height: ${({ $size }) => ($size === 'sm' ? 34 : 42)}px;
+  }
 `;
 
 const Indicator = styled.div`
@@ -68,9 +72,19 @@ const Segment = styled.button<{ $active: boolean; $size: 'sm' | 'md' }>`
     width: 14px;
     height: 14px;
   }
+  ${mobile} {
+    font-size: var(--font-size-lg);
+  }
 `;
 
-export function SegmentedControl<T extends string>({ value, options, onChange, size = 'md', block = false, ...rest }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({
+  value,
+  options,
+  onChange,
+  size = 'md',
+  block = false,
+  ...rest
+}: SegmentedControlProps<T>) {
   const root = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState<{ x: number; w: number } | null>(null);
 

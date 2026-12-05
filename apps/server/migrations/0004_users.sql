@@ -9,8 +9,8 @@ CREATE TABLE role_limits (
 );
 
 INSERT INTO role_limits (role, max_generations, max_tiles, max_area_km2) VALUES
-    ('guest', 1, 50000, 100),
-    ('user', 20, 500000, 10000);
+    ('guest', 1, 50000, 100000),
+    ('user', 20, 500000, 1000000);
 
 CREATE TABLE users (
     id UUID PRIMARY KEY,

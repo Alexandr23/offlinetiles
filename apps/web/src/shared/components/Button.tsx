@@ -1,6 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import styled, { css } from 'styled-components';
 import { Spinner } from './Spinner';
+import { mobile } from '@/shared/styles/responsive';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -50,7 +51,7 @@ const variantStyles = {
     }
   `,
   secondary: css`
-    background: var(--color-surface-3);
+    background: var(--color-surface3);
     color: var(--color-text-primary);
     border-color: var(--color-border-strong);
     &:hover:not(:disabled) {
@@ -123,6 +124,10 @@ const Root = styled.button<{ $variant: ButtonVariant; $size: ButtonSize; $block:
     width: 1.1em;
     height: 1.1em;
     flex-shrink: 0;
+  }
+
+  ${mobile} {
+    min-height: ${({ $size }) => ($size === 'sm' ? 34 : $size === 'md' ? 40 : 48)}px;
   }
 `;
 

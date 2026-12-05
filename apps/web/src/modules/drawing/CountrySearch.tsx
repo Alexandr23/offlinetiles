@@ -4,7 +4,9 @@ import styled from 'styled-components';
 import { useMapStore } from '@/modules/map/map.store';
 import { Input } from '@/shared/components/Input';
 import { IconSearch } from '@/shared/components/Icons';
-import { loadCountries, searchCountries, type CountryRecord } from './countries';
+import { mobile } from '@/shared/styles/responsive';
+import { fitPadding, isMobileViewport } from '@/shared/utils/viewport';
+import { getCachedCountries, loadCountries, searchCountries, type CountryRecord } from './countries';
 import { useDrawingStore } from './drawing.store';
 
 const Root = styled.div`
@@ -26,6 +28,14 @@ const Field = styled.div`
   input {
     padding-left: 28px;
   }
+  ${mobile} {
+    svg {
+      left: 11px;
+    }
+    input {
+      padding-left: 34px;
+    }
+  }
 `;
 
 const Menu = styled.ul`
@@ -36,7 +46,7 @@ const Menu = styled.ul`
   margin: 0;
   padding: 4px;
   list-style: none;
-  background: var(--color-surface-3);
+  background: var(--color-surface3);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
@@ -44,6 +54,10 @@ const Menu = styled.ul`
   max-height: 240px;
   overflow-y: auto;
   animation: me-slide-down var(--duration-fast) var(--easing-standard);
+  ${mobile} {
+    max-height: 200px;
+    overscroll-behavior: contain;
+  }
 `;
 
 const Item = styled.li<{ $active: boolean }>`
@@ -65,6 +79,10 @@ const Item = styled.li<{ $active: boolean }>`
   &:hover {
     background: var(--color-surface-hover);
   }
+  ${mobile} {
+    padding: 11px 10px;
+    font-size: 15px;
+  }
 `;
 
 const Status = styled.div`
@@ -77,7 +95,9 @@ export function CountrySearch() {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const [countries, setCountries] = useState<CountryRecord[] | null>(null);
+  // Seed from the module cache so remounting (Area ↔ Style on mobile) never flashes a
+  // stuck "Loading…" state after the first successful fetch.
+  const [countries, setCountries] = useState<CountryRecord[] | null>(() => getCachedCountries());
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -86,7 +106,18 @@ export function CountrySearch() {
   const selectionLabel = useDrawingStore((s) => s.selectionLabel);
 
   useEffect(() => {
-    if (!open || countries) return;
+    if (!open) {
+      setLoading(false);
+      return;
+    }
+    // Warm cache (common after Area → Style → Area remount): hydrate sync, no spinner.
+    const cached = getCachedCountries();
+    if (cached) {
+      if (!countries) setCountries(cached);
+      setLoading(false);
+      return;
+    }
+    if (countries) return;
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -102,22 +133,20 @@ export function CountrySearch() {
       });
     return () => {
       cancelled = true;
+      setLoading(false);
     };
   }, [open, countries]);
 
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) setOpen(false);
     };
-    document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
   }, [open]);
 
-  const results = useMemo(
-    () => (countries ? searchCountries(countries, query, 10) : []),
-    [countries, query],
-  );
+  const results = useMemo(() => (countries ? searchCountries(countries, query, 10) : []), [countries, query]);
 
   useEffect(() => {
     setActive(0);
@@ -127,10 +156,13 @@ export function CountrySearch() {
     loadSelection({ geometry: country.geometry }, 'country', country.name);
     const map = useMapStore.getState().map;
     if (map) {
-      map.fitBounds(geometryBounds(country.geometry), { padding: 80, duration: 600, maxZoom: 8 });
+      // No low maxZoom cap — small countries (Vatican, Monaco, …) need Z12–14 to fill the view.
+      map.fitBounds(geometryBounds(country.geometry), { padding: fitPadding(80), duration: 600, maxZoom: 16 });
     }
     setQuery(country.name);
     setOpen(false);
+    // Dismiss the on-screen keyboard so the map and sheet are visible again.
+    if (isMobileViewport() && document.activeElement instanceof HTMLElement) document.activeElement.blur();
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {

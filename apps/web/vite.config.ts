@@ -57,10 +57,16 @@ export default defineConfig({
       '/api': {
         target: apiTarget,
         changeOrigin: true,
-        // SSE needs no buffering / long timeouts
+        // SSE needs no buffering / long timeouts. Forward the browser-facing host so any
+        // absolute URL the API builds (rare) still points at Vite on the LAN, not localhost.
         configure: (proxy) => {
-          proxy.on('proxyReq', (proxyReq) => {
+          proxy.on('proxyReq', (proxyReq, req) => {
             proxyReq.setHeader('Connection', 'keep-alive');
+            const host = req.headers.host;
+            if (host) {
+              proxyReq.setHeader('x-forwarded-host', host);
+              proxyReq.setHeader('x-forwarded-proto', 'http');
+            }
           });
         },
       },

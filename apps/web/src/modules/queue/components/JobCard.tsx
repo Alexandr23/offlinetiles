@@ -8,7 +8,7 @@ import { formatZoomRange } from '@/shared/utils/format';
 const Root = styled.article<{ $highlight: boolean; $leaving: boolean }>`
   position: relative;
   padding: 10px 12px;
-  background: var(--color-surface-2);
+  background: var(--color-surface2);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
   animation: me-slide-up var(--duration-slow) var(--easing-emphasized);
@@ -26,7 +26,9 @@ const Root = styled.article<{ $highlight: boolean; $leaving: boolean }>`
     $leaving &&
     css`
       border-color: var(--color-success);
-      box-shadow: 0 0 0 1px var(--color-success-muted), 0 0 18px var(--color-success-muted);
+      box-shadow:
+        0 0 0 1px var(--color-success-muted),
+        0 0 18px var(--color-success-muted);
     `}
 `;
 

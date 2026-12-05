@@ -1,10 +1,11 @@
 import { forwardRef, type InputHTMLAttributes } from 'react';
 import styled, { css } from 'styled-components';
+import { mobile } from '@/shared/styles/responsive';
 
 export const inputBase = css`
   height: 28px;
   padding: 0 8px;
-  background: var(--color-surface-1);
+  background: var(--color-surface1);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
   color: var(--color-text-primary);
@@ -29,6 +30,12 @@ export const inputBase = css`
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+  /* 16px keeps iOS Safari from zooming the page when a field is focused. */
+  ${mobile} {
+    height: 40px;
+    font-size: 16px;
+  }
 `;
 
 const StyledInput = styled.input<{ $mono?: boolean; $invalid?: boolean }>`
@@ -39,6 +46,9 @@ const StyledInput = styled.input<{ $mono?: boolean; $invalid?: boolean }>`
     css`
       font-family: var(--font-mono);
       font-size: var(--font-size-sm);
+      ${mobile} {
+        font-size: 16px;
+      }
     `}
   ${({ $invalid }) =>
     $invalid &&
@@ -62,7 +72,7 @@ const NumberRoot = styled.div`
   height: 28px;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
-  background: var(--color-surface-1);
+  background: var(--color-surface1);
   overflow: hidden;
   transition: border-color var(--duration-fast) var(--easing-standard);
   &:hover {
@@ -71,6 +81,9 @@ const NumberRoot = styled.div`
   &:focus-within {
     border-color: var(--color-accent);
     box-shadow: 0 0 0 2px var(--color-accent-muted);
+  }
+  ${mobile} {
+    height: 40px;
   }
 `;
 
@@ -88,6 +101,9 @@ const NumberField = styled.input`
   &::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
+  }
+  ${mobile} {
+    font-size: 16px;
   }
 `;
 
@@ -111,6 +127,10 @@ const Step = styled.button`
     opacity: 0.3;
     cursor: not-allowed;
   }
+  ${mobile} {
+    width: 36px;
+    font-size: 16px;
+  }
 `;
 
 export interface NumberInputProps {
@@ -127,7 +147,12 @@ export function NumberInput({ value, min, max, step = 1, onChange, disabled, ...
   const clamp = (v: number) => Math.min(max, Math.max(min, v));
   return (
     <NumberRoot>
-      <Step type="button" onClick={() => onChange(clamp(value - step))} disabled={disabled || value <= min} aria-label="decrease">
+      <Step
+        type="button"
+        onClick={() => onChange(clamp(value - step))}
+        disabled={disabled || value <= min}
+        aria-label="decrease"
+      >
         −
       </Step>
       <NumberField
@@ -143,7 +168,12 @@ export function NumberInput({ value, min, max, step = 1, onChange, disabled, ...
         }}
         aria-label={rest['aria-label']}
       />
-      <Step type="button" onClick={() => onChange(clamp(value + step))} disabled={disabled || value >= max} aria-label="increase">
+      <Step
+        type="button"
+        onClick={() => onChange(clamp(value + step))}
+        disabled={disabled || value >= max}
+        aria-label="increase"
+      >
         +
       </Step>
     </NumberRoot>

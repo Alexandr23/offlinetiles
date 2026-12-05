@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
+import { mobile } from '@/shared/styles/responsive';
 
 export interface TabItem<T extends string> {
   value: T;
@@ -16,6 +17,10 @@ const Root = styled.div`
   border-bottom: 1px solid rgba(148, 176, 204, 0.1);
   flex-shrink: 0;
   background: transparent;
+  ${mobile} {
+    height: 44px;
+    padding: 0 8px;
+  }
 `;
 
 const Tab = styled.button<{ $active: boolean }>`
@@ -32,6 +37,14 @@ const Tab = styled.button<{ $active: boolean }>`
   transition: color var(--duration-fast) var(--easing-standard);
   &:hover {
     color: var(--color-text-primary);
+  }
+  ${mobile} {
+    padding: 0 12px;
+    font-size: var(--font-size-md);
+    &::after {
+      left: 12px;
+      right: 12px;
+    }
   }
   &::after {
     content: '';
@@ -55,17 +68,31 @@ const Count = styled.span`
   height: 16px;
   line-height: 16px;
   border-radius: var(--radius-sm);
-  background: var(--color-surface-3);
+  background: var(--color-surface3);
   color: var(--color-text-secondary);
   text-align: center;
   letter-spacing: 0;
 `;
 
-export function Tabs<T extends string>({ value, items, onChange }: { value: T; items: TabItem<T>[]; onChange: (v: T) => void }) {
+export function Tabs<T extends string>({
+  value,
+  items,
+  onChange,
+}: {
+  value: T;
+  items: TabItem<T>[];
+  onChange: (v: T) => void;
+}) {
   return (
     <Root role="tablist">
       {items.map((t) => (
-        <Tab key={t.value} role="tab" aria-selected={t.value === value} $active={t.value === value} onClick={() => onChange(t.value)}>
+        <Tab
+          key={t.value}
+          role="tab"
+          aria-selected={t.value === value}
+          $active={t.value === value}
+          onClick={() => onChange(t.value)}
+        >
           {t.label}
           {t.count !== undefined && t.count > 0 && <Count>{t.count}</Count>}
         </Tab>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { normalizeHexColor } from '../utils/color';
+import { mobile } from '@/shared/styles/responsive';
 
 const Root = styled.div`
   display: inline-flex;
@@ -10,13 +11,18 @@ const Root = styled.div`
   padding: 0 6px 0 3px;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
-  background: var(--color-surface-1);
+  background: var(--color-surface1);
   transition: border-color var(--duration-fast) var(--easing-standard);
   &:hover {
     border-color: var(--color-border-strong);
   }
   &:focus-within {
     border-color: var(--color-accent);
+  }
+  ${mobile} {
+    height: 40px;
+    padding: 0 10px 0 6px;
+    gap: 8px;
   }
 `;
 
@@ -37,6 +43,15 @@ const Swatch = styled.label`
     opacity: 0;
     cursor: pointer;
   }
+  ${mobile} {
+    width: 26px;
+    height: 26px;
+    input {
+      inset: -7px;
+      width: 40px;
+      height: 40px;
+    }
+  }
 `;
 
 const Hex = styled.input`
@@ -50,6 +65,10 @@ const Hex = styled.input`
   outline: none;
   &::placeholder {
     color: var(--color-text-muted);
+  }
+  ${mobile} {
+    width: 88px;
+    font-size: 16px;
   }
 `;
 
@@ -78,7 +97,13 @@ export function ColorPicker({ value, onChange, disabled, ...rest }: ColorPickerP
   return (
     <Root>
       <Swatch style={{ background: hex }}>
-        <input type="color" value={hex} disabled={disabled} aria-label={rest['aria-label']} onChange={(e) => onChange(e.target.value)} />
+        <input
+          type="color"
+          value={hex}
+          disabled={disabled}
+          aria-label={rest['aria-label']}
+          onChange={(e) => onChange(e.target.value)}
+        />
       </Swatch>
       <Hex
         value={draft}

@@ -7,6 +7,7 @@ import { IconButton } from '@/shared/components/IconButton';
 import { IconClear, IconUser } from '@/shared/components/Icons';
 import { Input } from '@/shared/components/Input';
 import { useAuthStore } from './auth.store';
+import { mobile } from '@/shared/styles/responsive';
 
 const fadeIn = keyframes`
   from { opacity: 0; }
@@ -25,9 +26,13 @@ const Backdrop = styled.div`
   display: grid;
   place-items: center;
   padding: 24px;
+  ${mobile} {
+    padding: 16px;
+    place-items: start center;
+    padding-top: max(16px, calc(env(safe-area-inset-top, 0px) + 12vh));
+  }
   background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(79, 209, 255, 0.12), transparent 55%),
-    rgba(5, 8, 12, 0.78);
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(79, 209, 255, 0.12), transparent 55%), rgba(5, 8, 12, 0.78);
   backdrop-filter: blur(10px) saturate(1.2);
   -webkit-backdrop-filter: blur(10px) saturate(1.2);
   animation: ${fadeIn} 180ms var(--easing-standard);
@@ -102,6 +107,9 @@ const Field = styled.label`
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-text-secondary);
+    ${mobile} {
+      font-size: 10px;
+    }
   }
 `;
 
@@ -134,6 +142,10 @@ const InputLg = styled(Input)`
   font-size: var(--font-size-md);
   border-radius: 8px;
   background: rgba(9, 12, 17, 0.65);
+  ${mobile} {
+    height: 44px;
+    font-size: 16px;
+  }
 `;
 
 export function LoginModal() {
@@ -174,8 +186,7 @@ export function LoginModal() {
     try {
       await login(loginValue.trim(), password);
     } catch (err) {
-      const message =
-        err instanceof ApiError ? err.message : err instanceof Error ? err.message : 'Sign in failed';
+      const message = err instanceof ApiError ? err.message : err instanceof Error ? err.message : 'Sign in failed';
       setError(message);
     } finally {
       setSubmitting(false);

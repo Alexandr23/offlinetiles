@@ -18,8 +18,10 @@ export function registerDatasetRoutes(app: FastifyInstance, dataset: DatasetServ
   app.get('/api/tiles.json', async (request) => {
     await dataset.refresh();
     if (!dataset.isReady()) throw AppError.datasetNotReady();
-    const proto = (request.headers['x-forwarded-proto'] as string | undefined) ?? request.protocol;
-    const host = (request.headers['x-forwarded-host'] as string | undefined) ?? request.headers.host;
+    // Prefer forwarded host from the Vite/nginx proxy so LAN clients get their own origin,
+    // not http://localhost:3000 (unreachable from a phone / when the page is opened via IP).
+    const proto = (request.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim() || request.protocol;
+    const host = (request.headers['x-forwarded-host'] as string | undefined)?.split(',')[0]?.trim() || request.headers.host;
     return dataset.getTileJson(`${proto}://${host}`);
   });
 

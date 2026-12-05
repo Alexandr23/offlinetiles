@@ -11,7 +11,7 @@ const Card = styled.div<{ $loading: boolean }>`
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px 8px;
   padding: 8px 10px;
-  background: var(--color-surface-2);
+  background: var(--color-surface2);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
   transition: opacity var(--duration-base) var(--easing-standard);
@@ -98,7 +98,12 @@ export function EstimateCard() {
     );
   }
 
-  const methodLabel = { 'exact-source': 'measured', 'sampled-source': 'sampled', historical: 'historical', fallback: 'default' }[estimate.method];
+  const methodLabel = {
+    'exact-source': 'measured',
+    'sampled-source': 'sampled',
+    historical: 'historical',
+    fallback: 'default',
+  }[estimate.method];
 
   return (
     <Card $loading={status === 'loading'} aria-busy={status === 'loading'} title={`Estimate · ${methodLabel}`}>
@@ -122,7 +127,8 @@ export function EstimateCard() {
         <Warning>
           <IconWarning size={14} />
           <span>
-            {formatInt(estimate.tiles)} tiles exceeds the limit of {formatInt(estimate.limits.maxTiles)}. Reduce the area or the maximum zoom.
+            {formatInt(estimate.tiles)} tiles exceeds the limit of {formatInt(estimate.limits.maxTiles)}. Reduce the
+            area or the maximum zoom.
           </span>
         </Warning>
       )}

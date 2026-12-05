@@ -3,11 +3,12 @@ import styled from 'styled-components';
 import { selectIsAdmin, useAuthStore } from '@/modules/auth/auth.store';
 import { IconButton } from '@/shared/components/IconButton';
 import { IconDashboard, IconLogout, IconUser } from '@/shared/components/Icons';
-import {
-  mapOverlayRadius,
-  mapOverlaySurface,
-  mapOverlayText,
-} from '@/shared/styles/overlay';
+import { mapOverlayRadius, mapOverlaySurface, mapOverlayText } from '@/shared/styles/overlay';
+import { mobile } from '@/shared/styles/responsive';
+import { HistoryButton } from './RightPanel';
+
+/** Height of the mobile header bar, below the status-bar safe area. */
+export const MOBILE_HEADER_H = 56;
 
 const Brand = styled(Link)`
   position: absolute;
@@ -19,6 +20,12 @@ const Brand = styled(Link)`
   transition: opacity var(--duration-fast) var(--easing-standard);
   &:hover {
     opacity: 0.8;
+  }
+  ${mobile} {
+    top: calc(${MOBILE_HEADER_H}px / 2 + env(safe-area-inset-top, 0px));
+    left: calc(16px + env(safe-area-inset-left, 0px));
+    transform: translateY(-50%);
+    padding: 10px 0;
   }
 `;
 
@@ -41,6 +48,31 @@ const Wordmark = styled.span`
     0 2px 0 rgba(255, 255, 255, 0.95),
     0 0 10px rgba(255, 255, 255, 0.85),
     0 0 18px rgba(255, 255, 255, 0.55);
+
+  /* On the dark mobile header the halo trick is not needed. */
+  ${mobile} {
+    color: ${mapOverlayText};
+    text-shadow: none;
+  }
+`;
+
+/** Mobile-only header bar behind the brand and account actions. */
+const Bar = styled.div`
+  display: none;
+  ${mobile} {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(${MOBILE_HEADER_H}px + env(safe-area-inset-top, 0px));
+    z-index: var(--z-map-overlay);
+    border-width: 0 0 1px;
+    border-radius: 0;
+    ${mapOverlaySurface}
+    border-width: 0 0 1px;
+    pointer-events: none;
+  }
 `;
 
 const Dock = styled.div`
@@ -51,6 +83,17 @@ const Dock = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
+
+  /* Mobile: bottom-left would sit under the sheet, so the account actions move top-right. */
+  ${mobile} {
+    top: calc((${MOBILE_HEADER_H}px - 46px) / 2 + env(safe-area-inset-top, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    bottom: auto;
+    left: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+  }
 `;
 
 const Root = styled.div`
@@ -81,6 +124,30 @@ const Root = styled.div`
     width: 14px !important;
     height: 14px !important;
   }
+
+  ${mobile} {
+    flex-direction: row;
+    width: auto;
+    padding: 3px;
+    gap: 2px;
+    /* The header bar already provides the surface. */
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    button,
+    a {
+      width: 40px !important;
+      height: 40px !important;
+      border-radius: 6px;
+    }
+    button svg,
+    a svg {
+      width: 20px !important;
+      height: 20px !important;
+    }
+  }
 `;
 
 const DashBtn = styled(Link)`
@@ -95,12 +162,22 @@ const DashBtn = styled(Link)`
   }
 `;
 
+const MobileOnly = styled.div`
+  display: none;
+  ${mobile} {
+    display: contents;
+  }
+`;
+
 /** Floating brand mark over the map. */
 export function Header() {
   return (
-    <Brand to="/" aria-label="Offline Tiles home">
-      <Wordmark>OFFLINE TILES</Wordmark>
-    </Brand>
+    <>
+      <Bar aria-hidden />
+      <Brand to="/" aria-label="Offline Tiles home">
+        <Wordmark>OFFLINE TILES</Wordmark>
+      </Brand>
+    </>
   );
 }
 
@@ -115,6 +192,12 @@ export function AccountBar() {
 
   return (
     <Dock>
+      {/* On desktop History lives in the panel header; on mobile it joins the header bar. */}
+      <MobileOnly>
+        <Root role="toolbar" aria-label="History">
+          <HistoryButton />
+        </Root>
+      </MobileOnly>
       {isAdmin && (
         <Root role="toolbar" aria-label="Admin">
           <DashBtn to="/admin" aria-label="Dashboard" title="Dashboard">

@@ -2,6 +2,7 @@ import styled from 'styled-components';
 import { useUiStore, type Toast as ToastModel } from '@/modules/ui/ui.store';
 import { IconButton } from './IconButton';
 import { IconCheck, IconClear, IconInfo, IconWarning } from './Icons';
+import { mobile } from '@/shared/styles/responsive';
 
 const Stack = styled.div`
   position: fixed;
@@ -13,6 +14,14 @@ const Stack = styled.div`
   gap: 8px;
   width: 320px;
   pointer-events: none;
+  /* Mobile: bottom-left is where the sheet's primary action lives, so toasts drop in from the top. */
+  ${mobile} {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
 `;
 
 const Item = styled.div<{ $tone: ToastModel['tone'] }>`
@@ -65,7 +74,13 @@ export function ToastStack() {
     <Stack aria-live="polite">
       {toasts.map((t) => (
         <Item key={t.id} $tone={t.tone} role="status">
-          {t.tone === 'success' ? <IconCheck size={15} /> : t.tone === 'info' ? <IconInfo size={15} /> : <IconWarning size={15} />}
+          {t.tone === 'success' ? (
+            <IconCheck size={15} />
+          ) : t.tone === 'info' ? (
+            <IconInfo size={15} />
+          ) : (
+            <IconWarning size={15} />
+          )}
           <div>
             <Title>{t.title}</Title>
             {t.message && <Message>{t.message}</Message>}

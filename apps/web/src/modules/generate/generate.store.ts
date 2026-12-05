@@ -39,7 +39,7 @@ export const useGenerateStore = create<GenerateState>((set) => ({
   container: 'mbtiles',
   minZoom: 8,
   maxZoom: 14,
-  tileSize: 256,
+  tileSize: 512,
 
   estimate: null,
   estimateStatus: 'idle',
@@ -60,6 +60,6 @@ export const useGenerateStore = create<GenerateState>((set) => ({
       container: g.container,
       minZoom: g.minZoom,
       maxZoom: g.maxZoom,
-      tileSize: (g.raster?.tileSize as RasterTileSize | undefined) ?? 256,
+      tileSize: 512,
     }),
 }));

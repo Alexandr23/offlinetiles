@@ -4,12 +4,18 @@ import { useEffect, useRef } from 'react';
 import styled from 'styled-components';
 import { useDatasetStore } from '@/modules/dataset/dataset.store';
 import { useStyleStore } from '@/modules/style-editor/style.store';
+import { fitPadding, isMobileViewport } from '@/shared/utils/viewport';
 import { useMapStore } from './map.store';
 import { applyStylePreservingOverlays } from './style-apply';
+import { mobile } from '@/shared/styles/responsive';
 
 const Container = styled.div`
-  position: absolute;
-  inset: 0;
+  /* Doubled selector: MapLibre's own CSS (.maplibregl-map { position: relative }) must not win,
+     whichever stylesheet happens to load last. */
+  &&& {
+    position: absolute;
+    inset: 0;
+  }
   background: var(--color-background);
   .maplibregl-ctrl-bottom-right {
     bottom: 0;
@@ -17,6 +23,13 @@ const Container = styled.div`
   }
   .maplibregl-ctrl-group {
     display: none;
+  }
+  /* Mobile: keep the (required) attribution above the bottom sheet instead of under it. */
+  ${mobile} {
+    .maplibregl-ctrl-bottom-right {
+      bottom: var(--sheet-visible, 0px);
+      transition: bottom var(--sheet-duration, 0ms) var(--easing-emphasized);
+    }
   }
 `;
 
@@ -51,7 +64,16 @@ export function MapView() {
       canvasContextAttributes: { antialias: true },
     });
 
-    map.on('load', () => setLoaded(true));
+    map.on('load', () => {
+      setLoaded(true);
+      // MapLibre opens the compact attribution at start; on a phone that bubble would sit on top
+      // of the draw toolbar. It stays one tap away behind the (i) button.
+      if (isMobileViewport()) {
+        const attrib = container.current?.querySelector('.maplibregl-ctrl-attrib');
+        attrib?.removeAttribute('open');
+        attrib?.classList.remove('maplibregl-compact-show');
+      }
+    });
     map.on('moveend', () => {
       const c = map.getCenter();
       setViewport({ center: [c.lng, c.lat], zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() });
@@ -99,7 +121,7 @@ export function MapView() {
       map.jumpTo({ center: [10, 30], zoom: 2 });
       return;
     }
-    map.fitBounds([w, s, e, n], { padding: 48, duration: 0 });
+    map.fitBounds([w, s, e, n], { padding: fitPadding(48), duration: 0 });
   }, [bounds]);
 
   return <Container ref={container} data-testid="map" />;
