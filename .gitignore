@@ -49,6 +49,6 @@ rust/fixtures/*.tmp
 !/data/assets/
 !/data/assets/.gitkeep
 
-# Natural Earth download cache for build-countries
+# OSM countries download cache for build-countries
 /scripts/data/**
 !/scripts/data/.gitkeep

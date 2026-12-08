@@ -8,6 +8,7 @@ import { formatArea, formatRetentionMinutes } from '@/shared/utils/format';
 import { useGenerateDefaults, useGenerateGate, useSelectionLabel } from '../useGenerateGate';
 import { EstimateCard } from './EstimateCard';
 import { AreaStep, ExportStep, StyleStep } from './GenerateSteps';
+import { QuotaInterestModal } from './QuotaInterestModal';
 
 /**
  * Mobile generate flow: one quiet title bar (the sheet peek) + the active step.
@@ -74,7 +75,7 @@ export function WizardPanel() {
         title={STEP_TITLE[step]}
         meta={`${index + 1}/${WIZARD_STEPS.length}`}
         subtitle={subtitle}
-        tone={gate.limitMessage ? 'danger' : 'muted'}
+        tone={gate.thanksForInterest ? 'accent' : gate.limitMessage ? 'danger' : 'muted'}
         onBack={index > 0 ? () => go(index - 1) : undefined}
       >
         {step !== 'export' ? (
@@ -84,17 +85,23 @@ export function WizardPanel() {
           </SheetAction>
         ) : (
           <SheetAction
-            disabled={!gate.canSubmit}
+            disabled={!gate.canClickGenerate}
             loading={gate.submitting}
-            onClick={gate.submit}
+            onClick={gate.requestGenerate}
             title={gate.limitMessage ?? undefined}
-            aria-label={gate.busy ? 'Add to queue' : 'Generate'}
+            aria-label={gate.generateLabel}
           >
-            <IconGenerate />
-            {gate.busy ? 'Queue' : 'Generate'}
+            {gate.showGenerateIcon && <IconGenerate />}
+            {gate.thanksForInterest ? 'Thanks for interest' : !gate.withinGenerationQuota ? 'Want more' : gate.busy ? 'Queue' : 'Generate'}
           </SheetAction>
         )}
       </SheetHeader>
+
+      <QuotaInterestModal
+        open={gate.quotaModalOpen}
+        onClose={gate.closeQuotaModal}
+        onSent={gate.markQuotaInterestSent}
+      />
 
       <PanelBody>
         {step === 'area' && <AreaStep drawTools />}

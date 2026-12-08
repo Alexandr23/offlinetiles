@@ -7,7 +7,7 @@ import {
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 import { api } from '@/shared/api/endpoints';
-import { EMAIL_RE, readLeadQueryDefaults } from './interest';
+import { EMAIL_RE, hasSentInterest, markInterestSent, readLeadQueryDefaults } from './interest';
 import { landingTokens as t } from './landing.tokens';
 
 const ERROR = '#ff6b81';
@@ -371,7 +371,7 @@ type Willingness = (typeof WILLINGNESS_OPTIONS)[number]['id'];
  * The interest form. Submissions are stored in our database and read from the admin dashboard.
  * An email is only asked for when the visitor opts in to updates.
  */
-export function InterestForm() {
+export function InterestForm({ onSent }: { onSent?: () => void } = {}) {
   const defaults = useMemo(() => readLeadQueryDefaults(), []);
   const [intendedUse, setIntendedUse] = useState<IntendedUse | ''>('');
   const [features, setFeatures] = useState<Feature[]>([]);
@@ -380,7 +380,9 @@ export function InterestForm() {
   const [wantsUpdates, setWantsUpdates] = useState(false);
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [sent, setSent] = useState<{ email: string | null } | null>(null);
+  const [sent, setSent] = useState<{ email: string | null } | null>(() =>
+    hasSentInterest() ? { email: null } : null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -416,10 +418,12 @@ export function InterestForm() {
     setSubmitting(true);
     try {
       const { id } = await api.interest.submit(body);
+      markInterestSent();
       window.dispatchEvent(new CustomEvent('offlinetiles:interest', { detail: { intendedUse, id } }));
       if (typeof window.gtag === 'function')
         window.gtag('event', 'interest_submit', { form: 'site', submission_id: id });
       setSent({ email: body.email ?? null });
+      onSent?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
@@ -430,9 +434,11 @@ export function InterestForm() {
   if (sent) {
     return (
       <Done role="status">
-        <strong>Thanks, we got it</strong>
+        <strong>Thanks for interest</strong>
         <span>
-          {sent.email ? `We will reach out at ${sent.email} soon.` : 'Your answers help us decide what to build next.'}
+          {sent.email
+            ? `We will reach out at ${sent.email} soon.`
+            : 'We already have your answers and will follow up if we can help.'}
         </span>
       </Done>
     );

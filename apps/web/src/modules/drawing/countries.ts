@@ -21,7 +21,7 @@ export function getCachedCountries(): CountryRecord[] | null {
   return cache;
 }
 
-/** Lazy-load Natural Earth–derived country polygons (public/data/countries.json). */
+/** Lazy-load OSM-derived country polygons from the static /data/countries.json bundle. */
 export async function loadCountries(): Promise<CountryRecord[]> {
   if (cache) return cache;
   if (!loadPromise) {

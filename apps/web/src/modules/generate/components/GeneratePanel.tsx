@@ -7,6 +7,7 @@ import { useGenerateStore } from '../generate.store';
 import { useGenerateDefaults, useGenerateGate } from '../useGenerateGate';
 import { EstimateCard } from './EstimateCard';
 import { AreaStep, ExportStep, StepSection, StyleStep } from './GenerateSteps';
+import { QuotaInterestModal } from './QuotaInterestModal';
 
 const Pipeline = styled.div`
   display: flex;
@@ -110,7 +111,16 @@ export function GeneratePanel() {
       <PanelFooter>
         <FooterStats>
           <EstimateCard />
-          {gate.limitMessage && <Hint style={{ color: 'var(--color-danger)', margin: 0 }}>{gate.limitMessage}</Hint>}
+          {gate.limitMessage && (
+            <Hint
+              style={{
+                color: gate.thanksForInterest ? 'var(--color-accent)' : 'var(--color-danger)',
+                margin: 0,
+              }}
+            >
+              {gate.limitMessage}
+            </Hint>
+          )}
           {gate.retentionMinutes != null && gate.retentionMinutes > 0 && (
             <RetentionNotice>
               <IconWarning size={14} />
@@ -124,12 +134,12 @@ export function GeneratePanel() {
             block
             size="lg"
             variant="primary"
-            icon={<IconGenerate />}
-            disabled={!gate.canSubmit}
+            icon={gate.showGenerateIcon ? <IconGenerate /> : undefined}
+            disabled={!gate.canClickGenerate}
             loading={gate.submitting}
-            onClick={gate.submit}
+            onClick={gate.requestGenerate}
           >
-            {gate.busy ? 'Add to queue' : 'Generate'}
+            {gate.generateLabel}
           </Button>
           <Remaining $exhausted={!gate.withinGenerationQuota} title="Generations remaining">
             <small>Left</small>
@@ -137,6 +147,12 @@ export function GeneratePanel() {
           </Remaining>
         </GenerateRow>
       </PanelFooter>
+
+      <QuotaInterestModal
+        open={gate.quotaModalOpen}
+        onClose={gate.closeQuotaModal}
+        onSent={gate.markQuotaInterestSent}
+      />
     </>
   );
 }

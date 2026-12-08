@@ -1,5 +1,32 @@
-import { describe, expect, it } from 'vitest';
-import { EMAIL_RE, readLeadQueryDefaults } from './interest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EMAIL_RE, hasSentInterest, markInterestSent, readLeadQueryDefaults } from './interest';
+
+describe('interest sent flag', () => {
+  const store = new Map<string, string>();
+
+  beforeEach(() => {
+    store.clear();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('starts unset and sticks after markInterestSent', () => {
+    expect(hasSentInterest()).toBe(false);
+    markInterestSent();
+    expect(hasSentInterest()).toBe(true);
+  });
+});
 
 describe('readLeadQueryDefaults', () => {
   it('reads utm and generation params', () => {

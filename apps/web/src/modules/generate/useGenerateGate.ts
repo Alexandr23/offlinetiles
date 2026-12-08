@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { selectCanGenerate, useAuthStore } from '@/modules/auth/auth.store';
 import { useDatasetStore } from '@/modules/dataset/dataset.store';
 import { selectionAreaKm2, selectionBounds, useDrawingStore } from '@/modules/drawing/drawing.store';
+import { hasSentInterest, markInterestSent } from '@/modules/landing/interest';
 import { selectIsBusy, useQueueStore } from '@/modules/queue/queue.store';
 import { selectCurrentStyleName, useStyleStore } from '@/modules/style-editor/style.store';
 import { formatArea } from '@/shared/utils/format';
@@ -49,6 +50,17 @@ export function useGenerateGate() {
   const submit = useSubmitGeneration();
   const limits = useAuthStore((s) => s.user?.limits ?? null);
   const withinGenerationQuota = useAuthStore(selectCanGenerate);
+  const [quotaModalOpen, setQuotaModalOpen] = useState(false);
+  const [interestSent, setInterestSent] = useState(() => hasSentInterest());
+
+  useEffect(() => {
+    const onInterest = () => {
+      markInterestSent();
+      setInterestSent(true);
+    };
+    window.addEventListener('offlinetiles:interest', onInterest);
+    return () => window.removeEventListener('offlinetiles:interest', onInterest);
+  }, []);
 
   const bounds = useMemo(() => selectionBounds(selection), [selection]);
   const areaKm2 = useMemo(() => selectionAreaKm2(selection), [selection]);
@@ -62,15 +74,44 @@ export function useGenerateGate() {
     areaOverLimit ||
     tilesOverLimit
   );
-  const canSubmit = !!selection && !submitting && !exceeds && (estimate?.tiles ?? 0) > 0 && withinGenerationQuota;
+  const readyToGenerate = !!selection && !submitting && !exceeds && (estimate?.tiles ?? 0) > 0;
+  /** Quota exhausted + already contacted us → keep the button disabled. */
+  const thanksForInterest = !withinGenerationQuota && interestSent;
+  /** Selection/estimate are ready — Generate stays clickable even when quota is exhausted (until interest is sent). */
+  const canClickGenerate = readyToGenerate && !thanksForInterest;
 
-  const limitMessage = !withinGenerationQuota
-    ? 'No generations left on this account.'
-    : areaOverLimit
-      ? `Max area ${formatArea(limits!.maxAreaKm2!)}`
-      : tilesOverLimit
-        ? `Max tiles ${limits!.maxTiles!.toLocaleString()}`
-        : null;
+  const limitMessage = thanksForInterest
+    ? 'Thanks for your interest — we will follow up.'
+    : !withinGenerationQuota
+      ? 'No free generations left — click Want more to request access.'
+      : areaOverLimit
+        ? `Max area ${formatArea(limits!.maxAreaKm2!)}`
+        : tilesOverLimit
+          ? `Max tiles ${limits!.maxTiles!.toLocaleString()}`
+          : null;
+
+  const generateLabel = thanksForInterest
+    ? 'Thanks for interest'
+    : !withinGenerationQuota
+      ? 'Want more'
+      : busy
+        ? 'Add to queue'
+        : 'Generate';
+
+  const requestGenerate = useCallback(() => {
+    if (!canClickGenerate) return;
+    if (!withinGenerationQuota) {
+      setQuotaModalOpen(true);
+      return;
+    }
+    void submit();
+  }, [canClickGenerate, withinGenerationQuota, submit]);
+
+  const markQuotaInterestSent = useCallback(() => {
+    markInterestSent();
+    setInterestSent(true);
+    setQuotaModalOpen(false);
+  }, []);
 
   return {
     selection,
@@ -80,7 +121,11 @@ export function useGenerateGate() {
     submitting,
     busy,
     submit,
-    canSubmit,
+    requestGenerate,
+    canClickGenerate,
+    generateLabel,
+    showGenerateIcon: withinGenerationQuota && !thanksForInterest,
+    thanksForInterest,
     limitMessage,
     areaOverLimit,
     tilesOverLimit,
@@ -89,5 +134,8 @@ export function useGenerateGate() {
     unlimited,
     maxAreaKm2: limits?.maxAreaKm2 ?? null,
     retentionMinutes: limits?.retentionMinutes ?? null,
+    quotaModalOpen,
+    closeQuotaModal: () => setQuotaModalOpen(false),
+    markQuotaInterestSent,
   };
 }

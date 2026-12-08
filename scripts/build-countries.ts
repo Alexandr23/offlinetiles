@@ -1,21 +1,32 @@
 /**
- * Build apps/web/public/data/countries.json from Natural Earth admin-0 GeoJSON.
+ * Build apps/web/public/data/countries.json from OSM country boundaries.
  *
- * Default source: ne_10m_admin_0_countries (public domain).
+ * Default source: Zaczero OSM Countries GeoJSON (admin_level=2), which aligns with
+ * OpenMapTiles boundary lines. Downloaded once at build time; the baked JSON is
+ * served from /data/countries.json with no runtime network calls.
  *
  *   pnpm build-countries
- *   pnpm build-countries -- --input /path/to/ne_10m_admin_0_countries.geojson
+ *   pnpm build-countries -- --input /path/to/countries.geojson
+ *   pnpm build-countries -- --tolerance 0-0001   # OSM simplification tier
+ *
+ * Data © OpenStreetMap contributors, ODbL 1.0.
  */
+import { createGunzip } from 'node:zlib';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createReadStream, createWriteStream, existsSync } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Readable } from 'node:stream';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_URL =
-  'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson';
+/** ~11 m tolerance — close to map borders without a huge payload. */
+const DEFAULT_TOLERANCE = '0-0001';
+const CDN = 'https://osm-countries-geojson.monicz.dev';
 const OUT = path.join(ROOT, 'apps/web/public/data/countries.json');
+const CACHE_DIR = path.join(ROOT, 'scripts/data');
 
-/** Soft cap per country — keeps 10m coast detail without pathological rings. */
+/** Soft cap per country — keeps coast detail without pathological rings. */
 const MAX_VERTS = 12_000;
 /** Schema limit in packages/contracts (MultiPolygon parts). */
 const MAX_PARTS = 256;
@@ -151,10 +162,12 @@ function processGeometry(geom: { type: string; coordinates: unknown }, tol: numb
 
 function parseArgs(argv: string[]) {
   let input: string | undefined;
+  let tolerance = DEFAULT_TOLERANCE;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--input') input = argv[++i];
+    if (argv[i] === '--tolerance') tolerance = argv[++i] ?? DEFAULT_TOLERANCE;
   }
-  return { input };
+  return { input, tolerance };
 }
 
 interface RawFeature {
@@ -168,57 +181,125 @@ interface RawCollection {
   features: RawFeature[];
 }
 
-async function loadRaw(input?: string): Promise<{ source: string; geojson: RawCollection }> {
+type OsmTags = Record<string, string>;
+
+function asTags(props: Record<string, unknown> | null | undefined): OsmTags {
+  const tags = props?.tags;
+  if (tags && typeof tags === 'object' && !Array.isArray(tags)) {
+    const out: OsmTags = {};
+    for (const [k, v] of Object.entries(tags as Record<string, unknown>)) {
+      if (typeof v === 'string' && v.trim()) out[k] = v.trim();
+    }
+    return out;
+  }
+  // Allow plain GeoJSON properties (local --input).
+  const out: OsmTags = {};
+  for (const [k, v] of Object.entries(props ?? {})) {
+    if (typeof v === 'string' && v.trim()) out[k] = v.trim();
+  }
+  return out;
+}
+
+function countryId(tags: OsmTags): string | null {
+  const a2 = tags['ISO3166-1:alpha2'] || tags['ISO3166-1'] || tags.ISO_A2 || '';
+  if (/^[A-Z]{2}$/i.test(a2)) return a2.toUpperCase();
+  const a3 = tags['ISO3166-1:alpha3'] || tags.ISO_A3 || '';
+  if (/^[A-Z]{3}$/i.test(a3)) return a3.toUpperCase();
+  return null;
+}
+
+function countryName(tags: OsmTags): string | null {
+  const name =
+    tags['name:en'] ||
+    tags.int_name ||
+    tags['name:UN:en'] ||
+    tags.NAME_EN ||
+    tags.NAME ||
+    tags.ADMIN ||
+    tags.name ||
+    '';
+  return name.trim() || null;
+}
+
+const ALIAS_KEYS = [
+  'name',
+  'int_name',
+  'official_name',
+  'official_name:en',
+  'alt_name',
+  'alt_name:en',
+  'name:en',
+  'name:fr',
+  'name:es',
+  'name:de',
+  'name:ru',
+  'name:zh',
+  'name:ar',
+  'name:UN:en',
+] as const;
+
+function countryAliases(tags: OsmTags, name: string): string[] {
+  const aliases = new Set<string>();
+  for (const key of ALIAS_KEYS) {
+    const v = tags[key];
+    if (v && v !== name) aliases.add(v);
+  }
+  return [...aliases].slice(0, 12);
+}
+
+async function downloadGzip(url: string, destGz: string, destJson: string): Promise<void> {
+  console.log(`Downloading ${url}`);
+  const res = await fetch(url);
+  if (!res.ok || !res.body) throw new Error(`Download failed: ${res.status} ${res.statusText}`);
+  await mkdir(path.dirname(destGz), { recursive: true });
+  const tmpGz = `${destGz}.partial`;
+  await pipeline(Readable.fromWeb(res.body as never), createWriteStream(tmpGz));
+  await pipeline(createReadStream(tmpGz), createGunzip(), createWriteStream(destJson));
+  const { rename } = await import('node:fs/promises');
+  await rename(tmpGz, destGz);
+}
+
+async function loadRaw(input: string | undefined, tolerance: string): Promise<{ source: string; geojson: RawCollection }> {
   if (input) {
     const text = await readFile(input, 'utf8');
     const base = path.basename(input).replace(/\.geojson$/i, '');
     return { source: base, geojson: JSON.parse(text) as RawCollection };
   }
 
-  const cache = path.join(ROOT, 'scripts/data/ne_10m_admin_0_countries.geojson');
-  try {
-    const text = await readFile(cache, 'utf8');
-    console.log(`Using cached ${cache}`);
-    return { source: 'ne_10m_admin_0_countries', geojson: JSON.parse(text) as RawCollection };
-  } catch {
-    // fall through to download
+  const stem = `osm-countries-${tolerance}`;
+  const cacheGz = path.join(CACHE_DIR, `${stem}.geojson.gz`);
+  const cacheJson = path.join(CACHE_DIR, `${stem}.geojson`);
+
+  if (!existsSync(cacheJson)) {
+    const url = `${CDN}/${stem}.geojson.gz`;
+    await downloadGzip(url, cacheGz, cacheJson);
+  } else {
+    console.log(`Using cached ${cacheJson}`);
   }
 
-  console.log(`Downloading ${DEFAULT_URL}`);
-  const res = await fetch(DEFAULT_URL);
-  if (!res.ok) throw new Error(`Download failed: ${res.status} ${res.statusText}`);
-  const text = await res.text();
-  await mkdir(path.dirname(cache), { recursive: true });
-  await writeFile(cache, text);
-  return { source: 'ne_10m_admin_0_countries', geojson: JSON.parse(text) as RawCollection };
+  const text = await readFile(cacheJson, 'utf8');
+  return { source: stem, geojson: JSON.parse(text) as RawCollection };
 }
 
 async function main() {
-  const { input } = parseArgs(process.argv.slice(2));
-  const { source, geojson } = await loadRaw(input);
+  const { input, tolerance } = parseArgs(process.argv.slice(2));
+  if (!/^0-\d+$/.test(tolerance) && !input) {
+    throw new Error(`Invalid --tolerance "${tolerance}". Use e.g. 0-0001, 0-001, 0-01`);
+  }
+
+  const { source, geojson } = await loadRaw(input, tolerance);
 
   const countries: CountryRecord[] = [];
+  const seen = new Set<string>();
+
   for (const f of geojson.features) {
-    const p = f.properties ?? {};
-    const name = String(p.NAME_EN || p.NAME || p.ADMIN || '').trim();
-    if (!name || !f.geometry) continue;
-
-    const isoA2Eh = typeof p.ISO_A2_EH === 'string' ? p.ISO_A2_EH : '';
-    const isoA2 = typeof p.ISO_A2 === 'string' ? p.ISO_A2 : '';
-    const isoA3 = typeof p.ISO_A3 === 'string' ? p.ISO_A3 : '';
-    const iso =
-      (isoA2Eh && isoA2Eh !== '-99' ? isoA2Eh : null) ||
-      (isoA2 && isoA2 !== '-99' ? isoA2 : null) ||
-      (isoA3 && isoA3 !== '-99' ? isoA3 : null) ||
-      name;
-
-    const aliases = [
-      ...new Set(
-        [p.ADMIN, p.NAME, p.NAME_LONG, p.NAME_SORT, p.BRK_NAME, p.NAME_ALT, p.NAME_CIAWF, p.NAME_FR, p.NAME_ES, p.NAME_DE, p.NAME_RU, p.NAME_ZH, p.SOVEREIGNT]
-          .filter((x): x is string => typeof x === 'string' && !!x && x !== name)
-          .slice(0, 12),
-      ),
-    ];
+    const tags = asTags(f.properties);
+    const name = countryName(tags);
+    const id = countryId(tags);
+    if (!name || !id || !f.geometry) continue;
+    // Prefer the first (usually primary) polygon when duplicates appear.
+    if (seen.has(id)) continue;
+    seen.add(id);
 
     let geom = processGeometry(f.geometry as { type: string; coordinates: unknown }, 0);
     if (!geom) continue;
@@ -233,15 +314,21 @@ async function main() {
     }
     if (!geom) continue;
 
-    countries.push({ id: String(iso), name, aliases, geometry: geom });
+    countries.push({
+      id,
+      name,
+      aliases: countryAliases(tags, name),
+      geometry: geom,
+    });
   }
 
   countries.sort((a, b) => a.name.localeCompare(b.name));
 
   const out = {
     type: 'CountryIndex' as const,
-    version: 3,
+    version: 4,
     source,
+    attribution: '© OpenStreetMap contributors (ODbL)',
     countries,
   };
 
@@ -258,6 +345,7 @@ async function main() {
       return [
         n,
         {
+          id: c.id,
           verts: countVerts(c.geometry),
           parts: c.geometry.type === 'MultiPolygon' ? c.geometry.coordinates.length : 1,
         },
@@ -269,12 +357,14 @@ async function main() {
     JSON.stringify(
       {
         out: OUT,
+        source,
         count: countries.length,
         bytes: json.length,
         maxVerts: vs.at(-1),
         medianVerts: vs[vs.length >> 1],
         p90Verts: vs[Math.floor(vs.length * 0.9)],
         samples,
+        note: 'Runtime loads only /data/countries.json (offline). Re-run this script to refresh OSM data.',
       },
       null,
       2,
@@ -284,5 +374,6 @@ async function main() {
 
 main().catch((err) => {
   console.error(err);
+  process.stderr.write(`${(err as Error).stack ?? String(err)}\n`);
   process.exit(1);
 });

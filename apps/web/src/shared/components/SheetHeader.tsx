@@ -67,10 +67,11 @@ const Meta = styled.span`
   font-variant-numeric: tabular-nums;
 `;
 
-const Subtitle = styled.div<{ $tone: 'muted' | 'danger' }>`
+const Subtitle = styled.div<{ $tone: 'muted' | 'danger' | 'accent' }>`
   font-size: 13px;
   line-height: 18px;
-  color: ${({ $tone }) => ($tone === 'danger' ? 'var(--color-danger)' : 'var(--color-text-muted)')};
+  color: ${({ $tone }) =>
+    $tone === 'danger' ? 'var(--color-danger)' : $tone === 'accent' ? 'var(--color-accent)' : 'var(--color-text-muted)'};
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -88,8 +89,8 @@ export interface SheetHeaderProps {
   /** Small muted note after the title, e.g. the step counter. */
   meta?: ReactNode;
   subtitle?: ReactNode;
-  /** `danger` turns the subtitle into the reason the primary action is blocked. */
-  tone?: 'muted' | 'danger';
+  /** `danger` / `accent` color the subtitle (blocked reason vs positive note). */
+  tone?: 'muted' | 'danger' | 'accent';
   onBack?: () => void;
   backLabel?: string;
   /** Actions on the right; keep it to one primary `SheetAction`. */
