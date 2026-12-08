@@ -577,7 +577,7 @@ export function AdminPage() {
     }`,
     queue: `${data.current ? '1 rendering' : 'Renderer idle'} · ${data.queue.length} waiting · ${data.history.length} recent`,
     users: `${data.users.length} people · ${accounts} accounts · ${data.users.length - accounts} guests`,
-    limits: 'Default quotas for guests and dedicated users.',
+    limits: 'Default quotas and auto-remove windows for guests and dedicated users.',
     contacts: `${data.interestTotal} submissions from the landing page contact form.`,
   };
   const badges: Partial<Record<AdminView, ReactNode>> = {

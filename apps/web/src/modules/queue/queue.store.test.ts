@@ -38,6 +38,7 @@ function gen(partial: Partial<Generation> & Pick<Generation, 'id' | 'status'>): 
     createdAt: '2026-01-01T00:00:00.000Z',
     startedAt: null,
     completedAt: null,
+    expiresAt: null,
     queuePosition: null,
     userId: null,
     ...partial,

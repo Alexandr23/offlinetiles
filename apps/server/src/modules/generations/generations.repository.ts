@@ -39,6 +39,7 @@ export interface GenerationRow {
   created_at: Date;
   started_at: Date | null;
   completed_at: Date | null;
+  expires_at: Date | null;
   queue_position?: number | string | null;
 }
 
@@ -46,7 +47,7 @@ const LIST_COLUMNS = `
   id, name, polygon, min_zoom, max_zoom, content_type, container_type, raster_options,
   style_id, style_name, status, tile_count, completed_tiles, estimated_size, actual_size,
   estimated_duration_ms, actual_duration_ms, output_path, dataset_version, error_code, error,
-  cancel_requested, user_id, created_at, started_at, completed_at
+  cancel_requested, user_id, created_at, started_at, completed_at, expires_at
 `;
 
 export function rowToGeneration(row: GenerationRow): Generation {
@@ -74,6 +75,7 @@ export function rowToGeneration(row: GenerationRow): Generation {
     createdAt: row.created_at.toISOString(),
     startedAt: row.started_at?.toISOString() ?? null,
     completedAt: row.completed_at?.toISOString() ?? null,
+    expiresAt: row.expires_at?.toISOString() ?? null,
     queuePosition:
       row.status === 'QUEUED' && row.queue_position !== undefined && row.queue_position !== null
         ? Number(row.queue_position)
@@ -100,6 +102,7 @@ export interface NewGenerationRow {
   datasetVersion: string | null;
   outputPath: string;
   userId: string | null;
+  expiresAt: Date | null;
 }
 
 export interface TransitionPatch {
@@ -121,19 +124,32 @@ export class GenerationRepository {
       INSERT INTO generations (
         id, name, polygon, min_zoom, max_zoom, content_type, container_type, raster_options,
         style_id, style_name, style_snapshot, status, tile_count, estimated_size,
-        estimated_duration_ms, dataset_version, output_path, user_id
+        estimated_duration_ms, dataset_version, output_path, user_id, expires_at
       ) VALUES (
         ${input.id}, ${input.name}, ${this.db.json(input.polygon as never)}, ${input.minZoom}, ${input.maxZoom},
         ${input.content}, ${input.container}, ${input.raster ? this.db.json(input.raster as never) : null},
         ${input.styleId}, ${input.styleName}, ${input.styleSnapshot ? this.db.json(input.styleSnapshot as never) : null},
         'QUEUED', ${input.tileCount}, ${input.estimatedSize}, ${input.estimatedDurationMs},
-        ${input.datasetVersion}, ${input.outputPath}, ${input.userId}
+        ${input.datasetVersion}, ${input.outputPath}, ${input.userId}, ${input.expiresAt}
       )
       RETURNING ${this.db.unsafe(LIST_COLUMNS)}
     `;
     const row = rows[0]!;
     const position = await this.queuePosition(row.id);
     return rowToGeneration({ ...row, queue_position: position });
+  }
+
+  /** Terminal (or still-queued) generations past their retention window. Active jobs are skipped. */
+  async listExpired(limit = 100): Promise<Generation[]> {
+    const rows = await this.db<GenerationRow[]>`
+      SELECT ${this.db.unsafe(LIST_COLUMNS)} FROM generations
+      WHERE expires_at IS NOT NULL
+        AND expires_at <= NOW()
+        AND status NOT IN ('GENERATING', 'PACKAGING')
+      ORDER BY expires_at ASC
+      LIMIT ${limit}
+    `;
+    return rows.map(rowToGeneration);
   }
 
   async findById(id: string): Promise<GenerationDetail | null> {

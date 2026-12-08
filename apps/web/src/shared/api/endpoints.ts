@@ -17,6 +17,7 @@ import type {
   LoginRequest,
   MapStyle,
   RoleLimits,
+  SamplesResponse,
   UpdateRoleLimitsRequest,
   UpdateStyleRequest,
   UpdateUserLimitsRequest,
@@ -47,6 +48,10 @@ export const api = {
   },
   dataset: {
     get: (signal?: AbortSignal) => http.get<DatasetInfo>('/api/dataset', signal),
+  },
+  samples: {
+    list: (signal?: AbortSignal) => http.get<SamplesResponse>('/api/samples', signal),
+    downloadUrl: (id: string) => `${API_BASE}/api/samples/${encodeURIComponent(id)}/download`,
   },
   styles: {
     list: () => http.get<{ styles: MapStyle[] }>('/api/styles').then((r) => r.styles),

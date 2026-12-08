@@ -93,6 +93,10 @@ export class GenerationService {
 
     await this.auth.assertCanGenerate(user, estimate.tiles, areaKm2);
 
+    const retentionMinutes = await this.auth.retentionMinutesFor(user.role);
+    const expiresAt =
+      retentionMinutes === null ? null : new Date(Date.now() + retentionMinutes * 60_000);
+
     const id = randomUUID();
     const generation = await this.repo.insert({
       id,
@@ -112,6 +116,7 @@ export class GenerationService {
       datasetVersion: this.dataset.version,
       outputPath: this.artifacts.tilesPath(id),
       userId: user.id,
+      expiresAt,
     });
 
     await this.auth.consumeGeneration(user.id);
@@ -189,6 +194,24 @@ export class GenerationService {
     await this.repo.delete(id);
     await this.bus.publish({ type: 'generation.deleted', data: { id } });
     await this.publishQueueChanged();
+  }
+
+  /** Removes expired non-active generations (artifacts + DB rows). Returns how many were deleted. */
+  async purgeExpired(limit = 100): Promise<number> {
+    const expired = await this.repo.listExpired(limit);
+    let deleted = 0;
+    for (const generation of expired) {
+      try {
+        await this.delete(generation.id);
+        deleted += 1;
+      } catch (err) {
+        this.logger.warn({ err, jobId: generation.id }, 'failed to purge expired generation');
+      }
+    }
+    if (deleted > 0) {
+      this.logger.info({ deleted }, 'purged expired generations');
+    }
+    return deleted;
   }
 
   async publishQueueChanged(): Promise<void> {

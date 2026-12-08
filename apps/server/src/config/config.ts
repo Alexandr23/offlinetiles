@@ -53,6 +53,8 @@ const EnvSchema = z.object({
   ESTIMATE_RASTER_MS_PER_TILE: z.coerce.number().positive().default(25),
   WORKER_POLL_INTERVAL_MS: z.coerce.number().int().min(100).default(1000),
   PROGRESS_THROTTLE_MS: z.coerce.number().int().min(100).default(750),
+  /** How often to sweep generations past their role retention window. */
+  RETENTION_CLEANUP_INTERVAL_MS: z.coerce.number().int().min(5_000).default(60_000),
   PUBLIC_API_URL: z.string().optional(),
   LOG_LEVEL: z.string().default('info'),
   ADMIN_LOGIN: z.string().default('admin'),
@@ -108,6 +110,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     },
     workerPollIntervalMs: e.WORKER_POLL_INTERVAL_MS,
     progressThrottleMs: e.PROGRESS_THROTTLE_MS,
+    retentionCleanupIntervalMs: e.RETENTION_CLEANUP_INTERVAL_MS,
     publicApiUrl: e.PUBLIC_API_URL ?? `http://localhost:${e.PORT}`,
     adminLogin: e.ADMIN_LOGIN,
     adminPassword: e.ADMIN_PASSWORD,

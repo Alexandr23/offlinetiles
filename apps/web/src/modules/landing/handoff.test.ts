@@ -46,6 +46,19 @@ describe('landing handoff', () => {
     expect(consumeLandingHandoff()).toBeNull();
   });
 
+  it('accepts a style-only handoff without a selection', () => {
+    writeLandingHandoff({ presetId: 'streets' });
+    expect(consumeLandingHandoff()).toEqual({ v: 1, presetId: 'streets' });
+  });
+
+  it('rejects a malformed selection', () => {
+    sessionStorage.setItem(
+      LANDING_HANDOFF_KEY,
+      JSON.stringify({ v: 1, presetId: 'dark', content: 'vector', selection: { geometry: 1 } }),
+    );
+    expect(consumeLandingHandoff()).toBeNull();
+  });
+
   it('rejects invalid payloads', () => {
     sessionStorage.setItem(
       LANDING_HANDOFF_KEY,

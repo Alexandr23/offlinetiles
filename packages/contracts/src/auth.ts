@@ -27,6 +27,8 @@ export const RoleLimitsSchema = z.object({
   maxGenerations: z.number().int().min(0),
   maxTiles: z.number().int().min(0),
   maxAreaKm2: z.number().min(0),
+  /** Minutes after creation before the generation is auto-removed. 0 = keep forever. */
+  retentionMinutes: z.number().int().min(0),
 });
 export type RoleLimits = z.infer<typeof RoleLimitsSchema>;
 
@@ -34,6 +36,7 @@ export const UpdateRoleLimitsRequestSchema = z.object({
   maxGenerations: z.number().int().min(0).optional(),
   maxTiles: z.number().int().min(0).optional(),
   maxAreaKm2: z.number().min(0).optional(),
+  retentionMinutes: z.number().int().min(0).optional(),
 });
 export type UpdateRoleLimitsRequest = z.infer<typeof UpdateRoleLimitsRequestSchema>;
 
@@ -49,6 +52,8 @@ export interface EffectiveLimits {
   maxGenerations: number | null;
   maxTiles: number | null;
   maxAreaKm2: number | null;
+  /** Minutes until generations are auto-removed. Null = keep forever. */
+  retentionMinutes: number | null;
   generationsUsed: number;
   generationsRemaining: number | null;
   unlimited: boolean;

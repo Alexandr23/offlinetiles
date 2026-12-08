@@ -115,6 +115,8 @@ export const GenerationSchema = z.object({
   createdAt: z.string(),
   startedAt: z.string().nullable(),
   completedAt: z.string().nullable(),
+  /** When the generation (and its artifacts) will be auto-removed. Null = keep forever. */
+  expiresAt: z.string().nullable(),
   /** 1-based FIFO position for QUEUED generations, otherwise null. Computed, never stored. */
   queuePosition: z.number().nullable(),
   /** Owner of the generation. Null for legacy rows created before auth. */

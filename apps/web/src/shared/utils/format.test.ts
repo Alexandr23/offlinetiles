@@ -5,10 +5,12 @@ import {
   formatBytes,
   formatCoord,
   formatDuration,
+  formatExpiresIn,
   formatInt,
   formatPercent,
   formatRate,
   formatRelative,
+  formatRetentionMinutes,
   formatZoomRange,
 } from './format';
 
@@ -76,5 +78,15 @@ describe('format helpers', () => {
     expect(formatRelative('2026-10-03T06:00:00Z', now)).toBe('6h ago');
     expect(formatRelative('2026-09-30T12:00:00Z', now)).toBe('3d ago');
     expect(formatRelative(null, now)).toBe('—');
+  });
+
+  it('formatRetentionMinutes and formatExpiresIn spell out the window', () => {
+    expect(formatRetentionMinutes(10)).toBe('10 minutes');
+    expect(formatRetentionMinutes(60)).toBe('1 hour');
+    expect(formatRetentionMinutes(0)).toBe('forever');
+    const now = Date.parse('2026-10-03T12:00:00Z');
+    expect(formatExpiresIn('2026-10-03T12:10:00Z', now)).toBe('in 10 minutes');
+    expect(formatExpiresIn('2026-10-03T13:00:00Z', now)).toBe('in 1 hour');
+    expect(formatExpiresIn('2026-10-03T11:00:00Z', now)).toBe('very soon');
   });
 });

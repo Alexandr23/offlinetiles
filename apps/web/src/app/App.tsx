@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { DataLicensingPage } from '@/modules/landing/DataLicensingPage';
 import { LandingPage } from '@/modules/landing/LandingPage';
 import { GlobalStyle } from '@/shared/styles/GlobalStyle';
 
@@ -15,6 +16,7 @@ export function App() {
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/data-licensing" element={<DataLicensingPage />} />
           <Route path="/editor" element={<EditorPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

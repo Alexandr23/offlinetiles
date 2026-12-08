@@ -29,6 +29,15 @@ const Root = styled.span`
   }
 `;
 
+const Beta = styled.span`
+  margin-left: -2px;
+  color: ${t.violet};
+  font: 600 18px/1 ${t.fontScript};
+  letter-spacing: 0.02em;
+  transform: rotate(-6deg);
+  transform-origin: left center;
+`;
+
 /**
  * Three big map tiles, and where the fourth would be, four small ones: the tile pyramid in one
  * mark. Violet (bottom-left) → pink (top-right) glass gradient, sharp rectangles.
@@ -84,17 +93,18 @@ export function Wordmark({ height = 11 }: { height?: number }) {
   );
 }
 
-/** Mark + wordmark. Decorative on its own: give the surrounding link an accessible name. */
+/** Mark + wordmark + cursive Beta. Decorative on its own: give the surrounding link an accessible name. */
 export function Logo({ size }: { size?: number }) {
   return (
     <Root>
       <LogoMark size={size} />
       <Wordmark />
+      <Beta aria-hidden>Beta</Beta>
     </Root>
   );
 }
 
-export const LOGO_LABEL = `${SITE.name} home`;
+export const LOGO_LABEL = `${SITE.name} home (beta)`;
 
 /** Exported for diagrams / accents that should match the mark. */
 export const logoColors = { pink: PINK, violet: VIOLET } as const;

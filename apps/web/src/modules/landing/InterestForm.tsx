@@ -89,24 +89,25 @@ const control = css`
   border: 0;
   border-bottom: 1px solid ${t.lineStrong};
   border-radius: 0;
-  background: ${t.accentMuted};
+  /* Color only — never the background shorthand, or a select's chevron image gets wiped/animated. */
+  background-color: ${t.accentMuted};
   color: ${t.text};
   font: 400 14px ${t.fontDisplay};
   letter-spacing: 0.02em;
   outline: none;
   transition:
-    background 160ms ease,
+    background-color 160ms ease,
     border-color 160ms ease,
     box-shadow 160ms ease;
   &::placeholder {
     color: ${t.textMuted};
   }
   &:hover {
-    background: rgba(255, 77, 184, 0.1);
+    background-color: rgba(255, 77, 184, 0.1);
   }
   &:focus-visible {
     border-bottom-color: ${t.accent};
-    background: rgba(255, 77, 184, 0.14);
+    background-color: rgba(255, 77, 184, 0.14);
     box-shadow: inset 3px 0 0 ${t.accent};
   }
   &[aria-invalid='true'] {

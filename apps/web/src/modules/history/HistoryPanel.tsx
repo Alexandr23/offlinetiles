@@ -1,4 +1,5 @@
 import type { Generation } from '@map-exporter/contracts';
+import { geometryBounds } from '@map-exporter/contracts';
 import styled from 'styled-components';
 import { useAuthStore } from '@/modules/auth/auth.store';
 import { useDrawingStore } from '@/modules/drawing/drawing.store';
@@ -7,14 +8,20 @@ import { useMapStore } from '@/modules/map/map.store';
 import { JobCard } from '@/modules/queue/components/JobCard';
 import { useQueueStore } from '@/modules/queue/queue.store';
 import { toastError, useUiStore } from '@/modules/ui/ui.store';
+import { track } from '@/shared/analytics/analytics';
+import { api } from '@/shared/api/endpoints';
 import { IconButton } from '@/shared/components/IconButton';
-import { IconCopy, IconDownload, IconRetry, IconTrash } from '@/shared/components/Icons';
+import { IconCopy, IconDownload, IconRetry, IconTrash, IconWarning } from '@/shared/components/Icons';
 import { PanelBody } from '@/shared/components/Panel';
 import { EmptyState, Skeleton } from '@/shared/components/Skeleton';
-import { api } from '@/shared/api/endpoints';
+import {
+  formatBytes,
+  formatDuration,
+  formatInt,
+  formatRelative,
+  formatRetentionMinutes,
+} from '@/shared/utils/format';
 import { fitPadding } from '@/shared/utils/viewport';
-import { formatBytes, formatDuration, formatInt, formatRelative } from '@/shared/utils/format';
-import { geometryBounds } from '@map-exporter/contracts';
 
 const List = styled.div`
   display: flex;
@@ -32,6 +39,30 @@ const Row = styled.div`
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 `;
+
+const ExpiryNotice = styled.div`
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 176, 32, 0.35);
+  background: var(--color-warning-muted);
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+  svg {
+    flex: none;
+    margin-top: 2px;
+  }
+`;
+
+function fileRemovalMessage(expiresAt: string, now = Date.now()): string {
+  const ms = Date.parse(expiresAt) - now;
+  if (!Number.isFinite(ms) || ms <= 0) return 'File will be removed soon';
+  return `File will be removed after ${formatRetentionMinutes(Math.max(1, Math.round(ms / 60_000)))}`;
+}
 
 const ErrorText = styled.div`
   margin-top: 8px;
@@ -119,7 +150,10 @@ export function HistoryPanel() {
                       label="Download map.mbtiles"
                       size="sm"
                       tone="accent"
-                      onClick={() => window.open(api.generations.downloadUrl(job.id), '_blank')}
+                      onClick={() => {
+                        track('dataset_download_started', { content: job.content });
+                        window.open(api.generations.downloadUrl(job.id), '_blank');
+                      }}
                     >
                       <IconDownload />
                     </IconButton>
@@ -144,6 +178,12 @@ export function HistoryPanel() {
                 {job.actualDurationMs !== null && <span>{formatDuration(job.actualDurationMs)}</span>}
                 <span>{formatRelative(job.completedAt ?? job.createdAt)}</span>
               </Row>
+              {job.status === 'COMPLETED' && job.hasArtifact && job.expiresAt && (
+                <ExpiryNotice title={new Date(job.expiresAt).toLocaleString()}>
+                  <IconWarning size={14} />
+                  <span>{fileRemovalMessage(job.expiresAt)}</span>
+                </ExpiryNotice>
+              )}
               {job.error && (
                 <ErrorText>
                   <code>{job.error.code}</code> {job.error.message}

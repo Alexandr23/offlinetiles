@@ -2,87 +2,175 @@
  * Landing copy. Single source for the React page, the build-time SEO tags, the no-JS fallback
  * and /llms.txt (see landing.static.ts and vite.config.ts).
  *
- * Written in sentence case — the page upper-cases it with CSS, so search snippets, screen
- * readers and agents still get normal text. Keep this file free of imports: Vite loads it
+ * Written in sentence case. The page upper-cases headings and labels with CSS, so search snippets,
+ * screen readers and agents still get normal text. Keep this file free of imports: Vite loads it
  * from the config as well as from the app.
+ *
+ * Every product claim here is something the implementation does today. Numbers that come from
+ * contracts are checked in landing.facts.test.ts; numbers from real exports live in
+ * precision.data.ts and landing-maps.data.ts (generated). Do not add capabilities, metrics or
+ * partner names that are not verifiable in the repository.
  */
+
+/** Product facts the copy relies on. landing.facts.test.ts compares them with packages/contracts. */
+export const FACTS = {
+  container: 'MBTiles',
+  rasterFormat: 'PNG',
+  /** Both sizes the editor offers. Order matches packages/contracts RASTER_TILE_SIZES. */
+  rasterTileSizes: [256, 512],
+  /** Editor default for new raster exports (apps/web generate.store). */
+  defaultRasterTileSize: 512,
+  presets: ['Light', 'Dark', 'Streets', 'Minimal', 'Outdoor'],
+  /** Maximum export zoom of the current dataset. The spec table replaces it with the live value from /api/dataset. */
+  datasetMaxZoom: 12,
+  vectorSchema: 'OpenMapTiles',
+  /** Layers present in the current master dataset (checked against the sample files by build-samples). */
+  mapFeatures: [
+    'roads and rail',
+    'water and waterways',
+    'land cover and land use',
+    'parks',
+    'boundaries',
+    'place names',
+    'points of interest',
+    'airports',
+    'mountain peaks',
+  ],
+} as const;
 
 export const SITE = {
   name: 'OfflineTiles',
   url: 'https://offlinetiles.com',
   editorPath: '/editor',
-  title: 'OfflineTiles — Select, Style and Generate Offline MBTiles',
+  licensingPath: '/data-licensing',
+  /** Search title: lead with the phrases people type, then the product name. */
+  title: 'Offline Tiles & Offline Maps – MBTiles Without Internet | OfflineTiles',
   description:
-    'Select an area, pick one of five styles and generate vector or raster MBTiles. Set the zoom, check the estimate, and download one file cut to your polygon.',
+    'Generate offline tiles and offline maps as MBTiles. Draw any area, download one file, and use the map without internet in QGIS, MapLibre and other apps.',
+  /** Helps secondary discovery; also fed into JSON-LD keywords. */
+  keywords:
+    'offline tiles, offline map, offline maps, map without internet, offline mbtiles, mbtiles generator, offline tile generator',
   ogImage: '/og.png',
   ogImageAlt:
-    'OfflineTiles: offline maps, cut to shape. Draw an area, pick a style, download MBTiles. A polygon cuts the tile grid so the file holds only the selected map.',
+    'OfflineTiles offline map generator: a polygon over Dubai with selected offline tiles next to a finished map.mbtiles file.',
   themeColor: '#070b12',
 } as const;
 
+export const NAV = {
+  items: [
+    { label: 'How it works', href: '#how-it-works' },
+    { label: 'Map styles', href: '#map-styles' },
+    { label: 'Use cases', href: '#use-cases' },
+    { label: 'FAQ', href: '#faq' },
+  ],
+  cta: 'Generate tiles',
+} as const;
+
 export const HERO = {
-  headline: ['Offline', 'Tiles'],
-  body: 'Select. Style. Generate. Use.',
-  primaryCta: 'Open editor',
-  secondaryCta: 'How it works',
+  kicker: 'Offline tiles generator',
+  /** The H1 carries the main search phrases; CSS upper-cases it for display. */
+  h1: 'Generate tiles online. Use offline',
+  body: 'Generate offline MBTiles online: draw an area, pick a style, download one file of raster or vector tiles for QGIS, MapLibre and other apps that work offline.',
+  primaryCta: 'Generate tiles',
+  secondaryCta: 'See how it works',
+  demoLabel:
+    'Animated demo: a polygon is drawn over a map of Dubai, the tiles it covers are selected, the map style changes from Dark to Streets, and a finished MBTiles file appears.',
 } as const;
 
-export const SPECS = [
-  { label: 'Output', value: 'MBTiles' },
-  { label: 'Tiles', value: 'Vector MVT / Raster PNG' },
-] as const;
-
-/** The cutting-edge diagram: its alt text. Feature 06 is the diagram's own block. */
-export const CUT = {
-  diagramAlt:
-    'A grid of map tiles with a polygon drawn over it. Tiles outside the polygon are left out, and tiles on the edge are cut so the file holds only the map you picked.',
+export const CAPABILITIES = {
+  label: 'What you get',
+  items: [
+    { title: 'Raster or vector', body: 'PNG raster tiles at 512 or 256 px, or MVT vector tiles.' },
+    { title: 'Any shape', body: 'Rectangle, polygon or a country border.' },
+    { title: 'Preset + custom styles', body: 'Start from Light, Dark, Streets, Minimal or Outdoor, then edit anything.' },
+    { title: 'Exact tile count', body: 'The count is exact before you start. Size and time are estimates.' },
+    { title: 'One file', body: 'A single standard .mbtiles file, ready to use offline.' },
+  ],
 } as const;
-
-export const FEATURES_SECTION = {
-  kicker: 'Features',
-  headline: 'Map too big?',
-  headlineAccent: 'Cut it.',
-} as const;
-
-export type Feature = { readonly title: string; readonly body?: string };
-
-export const FEATURES: readonly Feature[] = [
-  {
-    title: 'Any area',
-    body: 'Draw a rectangle or a polygon, or search for a country and take its border.',
-  },
-  {
-    title: 'Your style',
-    body: 'Five presets: Light, Dark, Streets, Minimal, Outdoor. Tune colors, road widths, labels and layers live.',
-  },
-  {
-    title: 'Vector or raster',
-    body: 'MVT vector tiles or PNG raster tiles at 256 or 512 px. You set the zoom range.',
-  },
-  {
-    title: 'Exact estimates',
-    body: 'Tile count, file size and time before you generate. The tile count is exact.',
-  },
-  {
-    title: 'One file, fully offline',
-    body: 'A standard .mbtiles file for MapLibre, QGIS or anything else that reads MBTiles.',
-  },
-  {
-    title: 'Cutting-edge technology',
-    body: 'Literally. We cut your tiles along the edge of your polygon, so the file holds only the map you picked.',
-  },
-];
 
 export const STEPS = {
   kicker: 'How it works',
   headline: 'Sounds hard?',
   headlineAccent: 'Four steps.',
   items: [
-    { title: 'Select area', body: 'Draw a rectangle or a polygon, or pick a country.' },
-    { title: 'Style', body: 'Start from a preset, then tune colors, labels and layers.' },
-    { title: 'Generate', body: 'Choose vector or raster and a zoom range, check the estimate, start.' },
-    { title: 'Use offline', body: 'Download the .mbtiles file and load it in your app or device.' },
+    {
+      title: 'Select area',
+      body: 'Draw a rectangle or a polygon, or search for a country and take its border.',
+    },
+    {
+      title: 'Style',
+      body: 'Start from a preset, then tune colors, road widths, labels and layers.',
+    },
+    {
+      title: 'Generate',
+      body: 'Choose raster or vector and a zoom range, check the estimate, start.',
+    },
+    {
+      title: 'Use offline',
+      body: 'Download the .mbtiles file and load it in your app, GIS or tile server.',
+    },
   ],
+} as const;
+
+export const STYLES = {
+  kicker: 'Map styles',
+  headline: 'One place.',
+  headlineAccent: 'Five looks.',
+  lede: 'Real renders of the same coastline in each built-in preset. Pick one in the editor, then change colors, road widths, labels and layers.',
+  cta: 'Customize your map',
+  caption: 'Dubai coast, zoom 12. Rendered from the OfflineTiles map data with the preset styles.',
+  note: 'Raster exports are rendered with the style you choose. Vector exports contain tiles only.',
+} as const;
+
+export const PRECISION = {
+  kicker: 'Polygon cutting',
+  headline: 'Cutting-edge technology.',
+  headlineAccent: 'Literally.',
+  lede: 'A bounding box downloads every tile in the rectangle around your area. A polygon keeps only the tiles it touches — we cut along the edge so the file holds only the map you picked.',
+  toggles: { bbox: 'Bounding box', polygon: 'Polygon', raster: 'Raster', vector: 'Vector' },
+  rasterNote:
+    'Raster: tiles on the edge are cut along your polygon. Pixels outside it are transparent.',
+  vectorNote:
+    'Vector: tiles on the edge are kept whole. The data is not clipped, so features can extend a little beyond your polygon.',
+  measured:
+    'Counts and sizes are measured from real exports of this sample region, zoom 6 to 12. Your area will differ.',
+  diagramAlt:
+    'A map of the Dubai coast divided into a grid of tiles with a polygon drawn over it. Tiles the polygon touches are highlighted; tiles outside it are dimmed.',
+} as const;
+
+export const COMPARISON = {
+  kicker: 'Why OfflineTiles',
+  headline: 'Skip the pipeline.',
+  headlineAccent: 'Keep the file.',
+  traditional: {
+    title: 'The usual way',
+    steps: [
+      'Find and download an OpenStreetMap extract',
+      'Install and configure tile-generation tools',
+      'Write or adapt a map style',
+      'Render the tiles and clip them to your area',
+      'Package everything as MBTiles',
+    ],
+  },
+  ours: {
+    title: 'With OfflineTiles',
+    steps: [
+      'Select an area on the map',
+      'Pick a style and tune it',
+      'Choose raster or vector and a zoom range',
+      'Download one .mbtiles file',
+    ],
+  },
+  note: 'Self-hosted tools give you full control. OfflineTiles trades some of it for speed and simplicity.',
+} as const;
+
+export const SAMPLES = {
+  kicker: 'Sample datasets',
+  headline: 'Try a real file',
+  headlineAccent: 'first.',
+  lede: 'Download a real export of the Dubai coast. They are produced by the same generator as your own maps.',
+  attribution: 'Map data © OpenStreetMap contributors',
+  empty: 'Sample files are not available right now.',
 } as const;
 
 export const USE_CASES = {
@@ -90,41 +178,169 @@ export const USE_CASES = {
   headline: 'No internet?',
   headlineAccent: 'No problem.',
   items: [
-    {
-      title: 'Mobile apps',
-      body: 'Travel, outdoor, navigation.',
-      image: '/landing/usecase-mobile.jpg',
-      alt: 'Hiker in the mountains holding a phone with an offline map. Mobile apps for travel, outdoor and navigation.',
-    },
-    {
-      title: 'Field work',
-      body: 'Surveying, research, logistics.',
-      image: '/landing/usecase-field.jpg',
-      alt: 'Surveyor with a tablet map beside a total station. Field work for surveying, research and logistics.',
-    },
-    {
-      title: 'Business',
-      body: 'Delivery, sales, operations.',
-      image: '/landing/usecase-business.jpg',
-      alt: 'Phone map on a delivery van dashboard next to parcels. Business maps for delivery, sales and operations.',
-    },
-    {
-      title: 'Developers',
-      body: 'Integrate into your apps.',
-      image: '/landing/usecase-devs.jpg',
-      alt: 'Laptop and a monitor of map tiles. Developers integrating an offline MBTiles file into apps.',
-    },
-    {
-      title: 'Education',
-      body: 'Teaching and study.',
-      image: '/landing/usecase-edu.jpg',
-      alt: 'Teacher and students around a tablet map in a classroom. Education for teaching and study.',
-    },
+    { title: 'Mobile apps', body: 'Travel, outdoor and navigation apps that must keep working off the grid.', icon: 'phone' },
+    { title: 'Field work', body: 'Surveying, research and logistics where coverage is patchy.', icon: 'compass' },
+    { title: 'Business', body: 'Delivery, sales and operations tools with a fixed service area.', icon: 'route' },
+    { title: 'Developers', body: 'A ready tile file for prototypes, tests and your own tile server.', icon: 'code' },
+    { title: 'Education', body: 'Maps for teaching and study without a classroom connection.', icon: 'cap' },
   ],
 } as const;
 
-export const CLOSING = {
-  cta: 'Open editor',
+export const INTEGRATIONS = {
+  kicker: 'Integrations',
+  headline: 'One format.',
+  headlineAccent: 'Many tools.',
+  items: [
+    { title: 'Desktop GIS', body: 'Add the file as a raster or vector layer, for example in QGIS.', icon: 'desktop' },
+    { title: 'MapLibre apps', body: 'Use the tiles as a source in MapLibre-based apps that support MBTiles.', icon: 'globe' },
+    { title: 'Tile servers', body: 'Serve the file with any server that reads MBTiles.', icon: 'server' },
+    { title: 'Your own code', body: 'It is a SQLite database: query tiles directly from any language.', icon: 'code' },
+    { title: 'Offline viewers', body: 'Open the file in desktop or mobile viewers that support MBTiles.', icon: 'layers' },
+  ],
+  note: 'OfflineTiles is not affiliated with these projects. We list formats and tools, not partnerships.',
+} as const;
+
+export interface SpecRow {
+  readonly label: string;
+  readonly value: string;
+}
+
+export const SPECS_SECTION = {
+  kicker: 'Technical specifications',
+  headline: 'The details.',
+  headlineAccent: 'No fine print.',
+  lede: 'What the generator does today.',
+  liveMaxZoomLabel: 'Maximum export zoom',
+} as const;
+
+export const SPEC_GROUPS: ReadonlyArray<{ readonly title: string; readonly rows: readonly SpecRow[] }> = [
+  {
+    title: 'File',
+    rows: [
+      { label: 'Container', value: 'MBTiles (SQLite), one file per export' },
+      { label: 'Tile grid', value: 'Web Mercator, XYZ tiles stored with the MBTiles TMS row order' },
+      { label: 'Attribution', value: 'Stored in the file metadata: © OpenStreetMap contributors' },
+    ],
+  },
+  {
+    title: 'Raster tiles',
+    rows: [
+      { label: 'Format', value: 'PNG' },
+      { label: 'Tile size', value: '512 or 256 px' },
+      { label: 'Edge tiles', value: 'Clipped to your polygon, transparent outside' },
+    ],
+  },
+  {
+    title: 'Vector tiles',
+    rows: [
+      { label: 'Format', value: 'Mapbox Vector Tiles, gzip compressed' },
+      { label: 'Schema', value: 'OpenMapTiles' },
+      { label: 'Edge tiles', value: 'Kept whole, not clipped' },
+      { label: 'Style', value: 'Not included in the download' },
+    ],
+  },
+  {
+    title: 'Selection and limits',
+    rows: [
+      { label: 'Area', value: 'Rectangle, polygon or country border' },
+      { label: 'Estimate', value: 'Tile count is exact; file size and time are estimates' },
+      { label: 'Usage limits', value: 'Per account, shown in the editor before you generate' },
+    ],
+  },
+  {
+    title: 'Data',
+    rows: [
+      { label: 'Source', value: 'OpenStreetMap, processed into the OpenMapTiles schema' },
+      { label: 'License', value: 'ODbL. See the data licensing page' },
+      { label: 'Coverage', value: 'Worldwide' },
+      { label: 'Update schedule', value: 'Not published' },
+    ],
+  },
+];
+
+export interface FaqItem {
+  readonly q: string;
+  readonly a: string;
+}
+
+/** Answers are plain text: they are also rendered into JSON-LD (FAQPage) and the no-JS fallback. */
+export const FAQ = {
+  kicker: 'FAQ',
+  headline: 'Questions?',
+  headlineAccent: 'Answers.',
+  items: [
+    {
+      q: 'What are offline tiles?',
+      a: 'Offline tiles are map tiles stored on your device so a map can work without an internet connection. OfflineTiles packs them into one MBTiles file you download and use offline.',
+    },
+    {
+      q: 'How do I make a map that works without internet?',
+      a: 'Select the area you need, choose a style, generate a raster or vector MBTiles file and download it. Once that offline map file is on your device, it does not need a network.',
+    },
+    {
+      q: 'What is an MBTiles file?',
+      a: 'MBTiles is an open format that stores map tiles in a single SQLite database file. Many GIS tools and map libraries can read it, and it works without an internet connection. Offline MBTiles is the usual way to ship offline maps.',
+    },
+    {
+      q: 'What is the difference between raster and vector MBTiles?',
+      a: 'Raster tiles are finished PNG pictures of the map in the style you chose. Vector tiles hold map data (roads, water, places) that your app draws with its own style. Raster is simpler to use. Vector stays sharp at any scale and can be restyled, but your app needs a style to draw it.',
+    },
+    {
+      q: 'Which one should I choose?',
+      a: 'Choose raster if you want the map to look exactly like the preview and open it in any viewer. Choose vector if your app can render vector tiles and you want to control the style yourself.',
+    },
+    {
+      q: 'Can I cut a map to a polygon instead of a rectangle?',
+      a: 'Yes. Draw a polygon, a rectangle, or pick a country. Only the tiles your shape touches are included. For raster files the edge tiles are also clipped to the shape, with transparent pixels outside it. For vector files edge tiles are kept whole.',
+    },
+    {
+      q: 'Which zoom levels are available?',
+      a: `You can export any zoom range up to the maximum zoom of the map data, which is currently ${FACTS.datasetMaxZoom}. The editor shows the exact tile count, estimated size and time before you start.`,
+    },
+    {
+      q: 'What is on the map?',
+      a: 'Roads and rail, water and waterways, land cover and land use, parks, boundaries, place names, points of interest, airports and mountain peaks. Buildings are not part of the current map data.',
+    },
+    {
+      q: 'Which apps can open the files?',
+      a: 'Any software that reads MBTiles, for example QGIS and MapLibre-based apps. You can also serve the file with a tile server or read the SQLite database directly. OfflineTiles does not provide a viewer app or SDK.',
+    },
+    {
+      q: 'Does a vector file include the map style, fonts and sprites?',
+      a: 'No. The download is the .mbtiles file only. For vector tiles you need a style that targets the OpenMapTiles schema, along with your own fonts and icons.',
+    },
+    {
+      q: 'Where does the map data come from?',
+      a: 'From OpenStreetMap, processed into the OpenMapTiles schema. The data is available under the Open Database License (ODbL) and every export carries the attribution © OpenStreetMap contributors.',
+    },
+    {
+      q: 'Can I use the maps commercially?',
+      a: 'The ODbL allows commercial use of OpenStreetMap data if you credit OpenStreetMap contributors and follow the license terms for any derived databases. Read the license and the data licensing page, and take legal advice for your case. OfflineTiles terms of service are not published yet.',
+    },
+    {
+      q: 'How big will my file be, and how long will it take?',
+      a: 'The editor shows the exact number of tiles and an estimate of file size and time before you generate. Usage limits for your account are shown there as well.',
+    },
+    {
+      q: 'Do I need an account?',
+      a: 'No. You can start as a guest straight from the editor. Guest sessions have usage limits, which are shown in the editor.',
+    },
+    {
+      q: 'How fresh is the map data?',
+      a: 'Each export records the version of the map data it was made from. We have not published an update schedule yet.',
+    },
+    {
+      q: 'Is there an API?',
+      a: 'There is no documented public API. The editor is the supported way to generate maps. Contact us if you need to automate exports.',
+    },
+  ] satisfies readonly FaqItem[],
+} as const;
+
+export const FINAL_CTA = {
+  headline: 'Ready for offline tiles?',
+  body: 'Pick an area, choose a style and download your first offline map as MBTiles.',
+  primary: 'Generate your first map',
+  secondary: 'Download a sample',
 } as const;
 
 export const CONTACT = {
@@ -136,7 +352,69 @@ export const CONTACT = {
   location: 'UAE, Dubai',
 } as const;
 
+export const FOOTER = {
+  columns: [
+    {
+      title: 'Product',
+      links: [
+        { label: 'How it works', href: '#how-it-works' },
+        { label: 'Map styles', href: '#map-styles' },
+        { label: 'Sample datasets', href: '#samples' },
+        { label: 'Generate tiles', href: SITE.editorPath },
+      ],
+    },
+    {
+      title: 'Resources',
+      links: [{ label: 'FAQ', href: '#faq' }],
+    },
+    {
+      title: 'Legal',
+      links: [{ label: 'Data licensing', href: SITE.licensingPath }],
+    },
+  ],
+  tagline: 'Offline maps, cut to shape.',
+} as const;
+
 export const ATTRIBUTION = {
   text: 'Map data © OpenStreetMap contributors',
   href: 'https://www.openstreetmap.org/copyright',
+} as const;
+
+export const LICENSING = {
+  title: 'Data licensing and attribution | OfflineTiles',
+  description:
+    'Where OfflineTiles map data comes from, how to credit OpenStreetMap contributors, and the licenses of the components behind the maps.',
+  headline: 'Data licensing',
+  lede: 'The maps you generate are built from open data. This page lists the sources and what you need to credit. It is information, not legal advice.',
+  sections: [
+    {
+      title: 'Map data: OpenStreetMap',
+      body: 'Map data comes from OpenStreetMap and is available under the Open Database License (ODbL) 1.0. When you use an export, credit OpenStreetMap contributors, for example “© OpenStreetMap contributors”. Every OfflineTiles export stores this credit in its file metadata. If you publish a database derived from the data, the ODbL has further requirements such as share-alike. Read the license for details.',
+      links: [
+        { label: 'OpenStreetMap copyright and license', href: 'https://www.openstreetmap.org/copyright' },
+        { label: 'ODbL 1.0 text', href: 'https://opendatacommons.org/licenses/odbl/1-0/' },
+      ],
+    },
+    {
+      title: 'Tile schema: OpenMapTiles',
+      body: 'Vector tiles follow the OpenMapTiles schema, which is how layers and attributes are named inside the file. The schema is published under its own license; check the project if you redistribute it.',
+      links: [{ label: 'OpenMapTiles license information', href: 'https://openmaptiles.org/docs/' }],
+    },
+    {
+      title: 'Fonts: Noto Sans',
+      body: 'Labels in the editor preview and in raster exports use Noto Sans, which is licensed under the SIL Open Font License 1.1.',
+      links: [{ label: 'Noto Sans on Google Fonts', href: 'https://fonts.google.com/noto/specimen/Noto+Sans' }],
+    },
+    {
+      title: 'Preset map styles',
+      body: 'The license for the built-in preset styles has not been published yet. If you plan to redistribute maps made with them, contact us first.',
+      links: [],
+    },
+    {
+      title: 'Terms of service and privacy policy',
+      body: 'These documents are not published yet. Contact us with any question about use of the service.',
+      links: [],
+    },
+  ],
+  contactLabel: 'Questions about licensing',
 } as const;

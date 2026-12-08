@@ -88,5 +88,6 @@ export function useGenerateGate() {
     remaining: limits?.generationsRemaining ?? null,
     unlimited,
     maxAreaKm2: limits?.maxAreaKm2 ?? null,
+    retentionMinutes: limits?.retentionMinutes ?? null,
   };
 }

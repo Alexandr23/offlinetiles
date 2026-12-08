@@ -13,9 +13,11 @@ export const LANDING_MAX_AREA_KM2 = 500;
 
 export interface LandingHandoff {
   v: 1;
-  selection: AreaSelection;
+  /** Absent when the visitor only picked a style (e.g. "Customize your map"). */
+  selection?: AreaSelection;
   presetId: PresetId;
-  content: TileContent;
+  /** Absent when only a style was chosen: the editor keeps its own default. */
+  content?: TileContent;
 }
 
 const PRESET_SET = new Set<string>(PRESET_IDS);
@@ -43,10 +45,13 @@ export function consumeLandingHandoff(): LandingHandoff | null {
     if (!parsed || typeof parsed !== 'object') return null;
     const obj = parsed as Record<string, unknown>;
     if (obj.v !== 1) return null;
-    if (!isPresetId(obj.presetId) || !isTileContent(obj.content)) return null;
+    if (!isPresetId(obj.presetId)) return null;
+    if (obj.content !== undefined && !isTileContent(obj.content)) return null;
+    const content = obj.content as TileContent | undefined;
+    if (obj.selection === undefined) return { v: 1, presetId: obj.presetId, ...(content && { content }) };
     const selection = AreaSelectionSchema.safeParse(obj.selection);
     if (!selection.success) return null;
-    return { v: 1, selection: selection.data, presetId: obj.presetId, content: obj.content };
+    return { v: 1, selection: selection.data, presetId: obj.presetId, ...(content && { content }) };
   } catch {
     return null;
   }

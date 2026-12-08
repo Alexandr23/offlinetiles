@@ -30,4 +30,6 @@ export const landingTokens = {
   maxWidth: '1200px',
   fontDisplay: `'Archivo', 'Arial Narrow', Arial, sans-serif`,
   fontMono: `'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace`,
+  /** Script face for the Beta badge next to the logo. */
+  fontScript: `'Caveat', 'Segoe Script', 'Apple Chancery', cursive`,
 } as const;

@@ -13,6 +13,7 @@ import { EstimateService } from './modules/estimates/estimates.service.js';
 import { InterestRepository } from './modules/interest/interest.repository.js';
 import { GenerationRepository } from './modules/generations/generations.repository.js';
 import { GenerationService } from './modules/generations/generations.service.js';
+import { RetentionCleanup } from './modules/generations/retention-cleanup.js';
 import { QueueWorker } from './modules/queue/worker.js';
 import { StyleRepository } from './modules/styles/styles.repository.js';
 import { StyleService } from './modules/styles/styles.service.js';
@@ -148,6 +149,18 @@ async function main(): Promise<void> {
     await worker.start();
     logger.info({ generator: config.generatorBinary, threads: config.generatorThreads }, 'worker started');
     closers.unshift(() => worker.stop());
+  }
+
+  // Retention sweeper: only one process needs it; prefer worker, fall back to api-only.
+  if (mode === 'worker' || mode === 'all' || mode === 'api') {
+    const cleanup = new RetentionCleanup(
+      c.generations,
+      config.retentionCleanupIntervalMs,
+      logger.child({ module: 'retention' }),
+    );
+    cleanup.start();
+    logger.info({ intervalMs: config.retentionCleanupIntervalMs }, 'retention cleanup started');
+    closers.unshift(() => cleanup.stop());
   }
 
   let shuttingDown = false;

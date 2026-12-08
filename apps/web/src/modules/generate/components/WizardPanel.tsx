@@ -1,10 +1,10 @@
 import styled from 'styled-components';
 import { selectCurrentStyleName, useStyleStore } from '@/modules/style-editor/style.store';
 import { useUiStore, WIZARD_STEPS, type WizardStep } from '@/modules/ui/ui.store';
-import { IconChevronRight, IconGenerate } from '@/shared/components/Icons';
+import { IconChevronRight, IconGenerate, IconWarning } from '@/shared/components/Icons';
 import { PanelBody } from '@/shared/components/Panel';
 import { SheetAction, SheetHeader } from '@/shared/components/SheetHeader';
-import { formatArea } from '@/shared/utils/format';
+import { formatArea, formatRetentionMinutes } from '@/shared/utils/format';
 import { useGenerateDefaults, useGenerateGate, useSelectionLabel } from '../useGenerateGate';
 import { EstimateCard } from './EstimateCard';
 import { AreaStep, ExportStep, StyleStep } from './GenerateSteps';
@@ -23,6 +23,21 @@ const STEP_TITLE: Record<WizardStep, string> = {
 
 const Estimate = styled.div`
   margin-top: 14px;
+`;
+
+const RetentionNotice = styled.div`
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 10px 0 0;
+  color: var(--color-warning);
+  font-size: 13px;
+  line-height: 1.45;
+  svg {
+    flex: none;
+    margin-top: 2px;
+  }
 `;
 
 export function WizardPanel() {
@@ -92,6 +107,12 @@ export function WizardPanel() {
             <Estimate>
               <EstimateCard quiet />
             </Estimate>
+            {gate.retentionMinutes != null && gate.retentionMinutes > 0 && (
+              <RetentionNotice>
+                <IconWarning size={14} />
+                <span>File will be removed after {formatRetentionMinutes(gate.retentionMinutes)}</span>
+              </RetentionNotice>
+            )}
           </>
         )}
       </PanelBody>

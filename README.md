@@ -65,7 +65,7 @@ pnpm init-map --planet --memory 48g     # ~80 GB download, 100+ GB disk, many ho
 | `rust/crates/vector-generator`  | Copies MVT tiles PMTiles → MBTiles                                  |
 | `rust/crates/raster-generator`  | Drives renderer sidecars, encodes PNG                               |
 | `rust/crates/generator-cli`     | `tile-generator generate|estimate|fixture|benchmark`                |
-| `scripts/`                      | `init-map`, `download-osm`, `build-master`                          |
+| `scripts/`                      | `init-map`, `download-osm`, `build-master`, `build-samples`, landing pictures |
 | `docker/`                       | Dockerfiles + nginx (HTTP/HTTPS) config for the full compose stack  |
 
 ## Development
@@ -95,6 +95,26 @@ The Rust generator is a standalone CLI. The worker spawns it with an argument ar
 
 `tile-generator benchmark --max-zoom 10` builds a synthetic PMTiles archive and reports vector
 throughput; `tile-generator fixture out.pmtiles` writes one for tests.
+
+## Landing page
+
+`apps/web/src/modules/landing/`. Copy and product facts live in `landing.content.ts` (import-free: the
+SEO tags, JSON-LD, no-JS fallback and `/llms.txt` are rendered from it at build time). Everything the
+page shows about the product comes from real output:
+
+| Command                  | Produces                                                                 | Re-run when |
+|--------------------------|--------------------------------------------------------------------------|-------------|
+| `pnpm build-samples`     | `data/samples/` (raster + vector `.mbtiles` of the Dubai coast, `manifest.json`) and `precision.data.ts` (bounding box vs polygon counts and sizes) | the generator, the master dataset or the sample region changes. Run on the server after `init-map`: the files are served by `/api/samples` and are not in git. |
+| `pnpm build-landing-maps`| `assets/maps/*.webp` + `landing-maps.data.ts`: real renders of the 5 presets | presets or master dataset change; commit the output |
+| `pnpm build-og-image`    | `apps/web/public/og.png`                                                  | after either of the above |
+
+If `data/samples/` is empty or the API is down, the page hides the sample section and every sample link.
+`landing.facts.test.ts` fails when the copy drifts from `packages/contracts` (presets, formats, tile sizes).
+
+**Analytics** (`src/shared/analytics`): nothing is sent by default. Events reach a sink only after
+`setAnalyticsConsent(true)` and only carry allow-listed flat properties (never geometry, tokens, URLs or
+error text). A Google tag, if you add one to `index.html`, is used as a sink automatically; for another
+provider call `addAnalyticsSink`. Wire `setAnalyticsConsent` to your consent banner.
 
 ## Configuration
 

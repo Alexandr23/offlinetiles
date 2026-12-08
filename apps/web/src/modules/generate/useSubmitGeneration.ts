@@ -4,7 +4,9 @@ import { useDrawingStore } from '@/modules/drawing/drawing.store';
 import { useQueueStore } from '@/modules/queue/queue.store';
 import { selectCurrentStyleId, selectCurrentStyleName, useStyleStore } from '@/modules/style-editor/style.store';
 import { toastError, useUiStore } from '@/modules/ui/ui.store';
+import { track } from '@/shared/analytics/analytics';
 import { api } from '@/shared/api/endpoints';
+import { formatRetentionMinutes } from '@/shared/utils/format';
 import { buildGenerationName, useGenerateStore } from './generate.store';
 
 /** Builds the immutable generation request from the current UI state and submits it. */
@@ -35,12 +37,22 @@ export function useSubmitGeneration(): () => Promise<void> {
           styleSnapshot: styleState.workingStyle,
         },
       });
+      track('generation_started', {
+        content: exp.content,
+        style: styleName,
+        minZoom: exp.minZoom,
+        maxZoom: exp.maxZoom,
+      });
       useQueueStore.getState().handleEvent({ type: 'generation.created', data: created });
       await useAuthStore.getState().refresh();
+      const retention = useAuthStore.getState().user?.limits.retentionMinutes ?? null;
       ui.pushToast({
-        tone: 'success',
+        tone: retention != null && retention > 0 ? 'warning' : 'success',
         title: created.queuePosition && created.queuePosition > 1 ? `Queued #${created.queuePosition}` : 'Generation queued',
-        message: created.name,
+        message:
+          retention != null && retention > 0
+            ? `File will be removed after ${formatRetentionMinutes(retention)}`
+            : created.name,
       });
     } catch (err) {
       toastError('Could not start generation', err);

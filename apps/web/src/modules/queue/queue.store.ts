@@ -1,7 +1,10 @@
 import type { Generation, GenerationProgress, SSEEvent } from '@map-exporter/contracts';
 import { create } from 'zustand';
 import { useAuthStore } from '@/modules/auth/auth.store';
+import { useUiStore } from '@/modules/ui/ui.store';
+import { errorCategory, track } from '@/shared/analytics/analytics';
 import { api } from '@/shared/api/endpoints';
+import { formatRetentionMinutes } from '@/shared/utils/format';
 
 interface QueueState {
   status: 'idle' | 'loading' | 'ready' | 'error';
@@ -129,7 +132,23 @@ export const useQueueStore = create<QueueState>((set, get) => ({
           version: s.version + 1,
           recentlyCompleted: event.type === 'generation.completed' ? [...s.recentlyCompleted, g.id] : s.recentlyCompleted,
         }));
+        if (event.type === 'generation.completed' || event.type === 'generation.failed') {
+          trackOutcome(event.type, g);
+        }
         if (event.type === 'generation.completed') {
+          let removalMessage: string | null = null;
+          if (g.expiresAt) {
+            const ms = Date.parse(g.expiresAt) - Date.now();
+            removalMessage =
+              Number.isFinite(ms) && ms > 0
+                ? `File will be removed after ${formatRetentionMinutes(Math.max(1, Math.round(ms / 60_000)))}`
+                : 'File will be removed soon';
+          }
+          useUiStore.getState().pushToast({
+            tone: removalMessage ? 'warning' : 'success',
+            title: 'Ready to download',
+            message: removalMessage ?? g.name,
+          });
           globalThis.setTimeout(() => set((s) => ({ recentlyCompleted: s.recentlyCompleted.filter((id) => id !== g.id) })), 2500);
         }
         break;
@@ -158,6 +177,13 @@ export const useQueueStore = create<QueueState>((set, get) => ({
     }
   },
 }));
+
+/** Confirmed outcomes only (server events). Never sends names, geometry or error text. */
+function trackOutcome(type: 'generation.completed' | 'generation.failed', g: Generation): void {
+  const common = { content: g.content, minZoom: g.minZoom, maxZoom: g.maxZoom };
+  if (type === 'generation.completed') track('generation_completed', { ...common, durationMs: g.actualDurationMs ?? undefined });
+  else track('generation_failed', { ...common, errorCategory: errorCategory(g.error?.code) });
+}
 
 function pick<T>(obj: Record<string, T>, key: string): Record<string, T> {
   return key in obj ? { [key]: obj[key] as T } : {};

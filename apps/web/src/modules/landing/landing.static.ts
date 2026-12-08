@@ -1,13 +1,19 @@
 import {
   ATTRIBUTION,
-  CLOSING,
+  CAPABILITIES,
+  COMPARISON,
   CONTACT,
-  FEATURES,
-  FEATURES_SECTION,
+  FAQ,
+  FACTS,
+  FINAL_CTA,
   HERO,
+  INTEGRATIONS,
+  PRECISION,
   SITE,
-  SPECS,
+  SPEC_GROUPS,
+  SPECS_SECTION,
   STEPS,
+  STYLES,
   USE_CASES,
 } from './landing.content';
 
@@ -22,7 +28,6 @@ export const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => HTML_ESCAPE
 
 const abs = (path: string) => new URL(path, SITE.url).toString();
 const editorUrl = abs(SITE.editorPath);
-const headline = HERO.headline.join(' ');
 
 export interface HeadTag {
   tag: 'title' | 'meta' | 'link' | 'script';
@@ -39,6 +44,7 @@ export function renderHeadTags(): HeadTag[] {
   return [
     { tag: 'title', children: escapeHtml(SITE.title) },
     meta('name', 'description', SITE.description),
+    meta('name', 'keywords', SITE.keywords),
     meta('name', 'theme-color', SITE.themeColor),
     { tag: 'link', attrs: { rel: 'canonical', href: abs('/') } },
     meta('property', 'og:type', 'website'),
@@ -59,7 +65,10 @@ export function renderHeadTags(): HeadTag[] {
   ];
 }
 
-/** schema.org graph. `<` is escaped so the JSON can never close its own script tag. */
+/**
+ * schema.org graph. `<` is escaped so the JSON can never close its own script tag.
+ * Deliberately no offers, ratings or reviews: the page has none to show.
+ */
 export function renderJsonLd(): string {
   const graph = {
     '@context': 'https://schema.org',
@@ -69,31 +78,45 @@ export function renderJsonLd(): string {
         '@id': `${abs('/')}#website`,
         url: abs('/'),
         name: SITE.name,
+        alternateName: ['Offline Tiles', 'Offline Map Generator', 'Offline MBTiles'],
         description: SITE.description,
+        keywords: SITE.keywords,
         inLanguage: 'en',
       },
       {
         '@type': 'WebApplication',
         '@id': `${abs('/')}#app`,
         name: SITE.name,
+        alternateName: ['Offline tiles generator', 'Offline map generator', 'MBTiles generator'],
         url: editorUrl,
         description: SITE.description,
+        keywords: SITE.keywords,
         image: abs(SITE.ogImage),
         applicationCategory: 'UtilitiesApplication',
         operatingSystem: 'Any',
         browserRequirements: 'Requires JavaScript and WebGL.',
-        featureList: FEATURES.map((f) => (f.body ? `${f.title}: ${f.body}` : f.title)),
+        featureList: CAPABILITIES.items.map((f) => `${f.title}: ${f.body}`),
       },
       {
         '@type': 'HowTo',
         '@id': `${abs('/')}#how-it-works`,
-        name: `How to make an offline map with ${SITE.name}`,
+        name: `How to make an offline map without internet with ${SITE.name}`,
+        description: 'Generate offline tiles as an MBTiles file you can use without a network connection.',
         step: STEPS.items.map((s, i) => ({
           '@type': 'HowToStep',
           position: i + 1,
           name: s.title,
           text: s.body,
           url: editorUrl,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${abs('/')}#faq`,
+        mainEntity: FAQ.items.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
         })),
       },
       {
@@ -105,7 +128,6 @@ export function renderJsonLd(): string {
           position: i + 1,
           name: u.title,
           description: u.body,
-          image: abs(u.image),
         })),
       },
     ],
@@ -120,23 +142,41 @@ export function renderJsonLd(): string {
 export function renderStaticLanding(): string {
   const e = escapeHtml;
   const li = (title: string, body?: string) => `<li><h3>${e(title)}</h3>${body ? `<p>${e(body)}</p>` : ''}</li>`;
+  const h2 = (a: string, b?: string) => `<h2>${e(b ? `${a} ${b}` : a)}</h2>`;
   return [
     '<main class="static-landing">',
-    `<h1>${e(headline)}</h1>`,
+    `<h1>${e(HERO.h1)}</h1>`,
     `<p>${e(HERO.body)}</p>`,
     `<p><a href="${e(SITE.editorPath)}">${e(HERO.primaryCta)}</a></p>`,
-    `<h2>${e(`${STEPS.headline} ${STEPS.headlineAccent}`)}</h2>`,
+    h2(CAPABILITIES.label),
+    `<ul>${CAPABILITIES.items.map((c) => li(c.title, c.body)).join('')}</ul>`,
+    h2(STEPS.headline, STEPS.headlineAccent),
     `<ol>${STEPS.items.map((s) => li(s.title, s.body)).join('')}</ol>`,
-    `<h2>${e(`${FEATURES_SECTION.headline} ${FEATURES_SECTION.headlineAccent}`)}</h2>`,
-    `<ul>${FEATURES.map((f) => li(f.title, f.body)).join('')}</ul>`,
-    `<h2>${e(`${USE_CASES.headline} ${USE_CASES.headlineAccent}`)}</h2>`,
-    `<ul>${USE_CASES.items
-      .map((u) => `<li><img src="${e(u.image)}" alt="${e(u.alt)}" /><h3>${e(u.title)}</h3><p>${e(u.body)}</p></li>`)
-      .join('')}</ul>`,
-    `<p><a href="${e(SITE.editorPath)}">${e(CLOSING.cta)}</a></p>`,
-    `<h2>${e(CONTACT.kicker)}</h2>`,
+    h2(PRECISION.headline, PRECISION.headlineAccent),
+    `<p>${e(PRECISION.lede)}</p>`,
+    `<p>${e(PRECISION.rasterNote)}</p>`,
+    `<p>${e(PRECISION.vectorNote)}</p>`,
+    h2(STYLES.headline, STYLES.headlineAccent),
+    `<p>${e(STYLES.lede)}</p>`,
+    `<ul>${FACTS.presets.map((p) => `<li>${e(p)}</li>`).join('')}</ul>`,
+    h2(COMPARISON.headline, COMPARISON.headlineAccent),
+    `<h3>${e(COMPARISON.traditional.title)}</h3><ol>${COMPARISON.traditional.steps.map((s) => `<li>${e(s)}</li>`).join('')}</ol>`,
+    `<h3>${e(COMPARISON.ours.title)}</h3><ol>${COMPARISON.ours.steps.map((s) => `<li>${e(s)}</li>`).join('')}</ol>`,
+    h2(USE_CASES.headline, USE_CASES.headlineAccent),
+    `<ul>${USE_CASES.items.map((u) => li(u.title, u.body)).join('')}</ul>`,
+    h2(INTEGRATIONS.headline, INTEGRATIONS.headlineAccent),
+    `<ul>${INTEGRATIONS.items.map((i) => li(i.title, i.body)).join('')}</ul>`,
+    h2(SPECS_SECTION.kicker),
+    ...SPEC_GROUPS.map(
+      (g) =>
+        `<h3>${e(g.title)}</h3><dl>${g.rows.map((r) => `<dt>${e(r.label)}</dt><dd>${e(r.value)}</dd>`).join('')}</dl>`,
+    ),
+    h2(FAQ.kicker),
+    `<ul>${FAQ.items.map((f) => li(f.q, f.a)).join('')}</ul>`,
+    `<p><a href="${e(SITE.editorPath)}">${e(FINAL_CTA.primary)}</a></p>`,
+    h2(CONTACT.kicker),
     `<p><a href="mailto:${e(CONTACT.email)}">${e(CONTACT.email)}</a> · ${e(CONTACT.location)}</p>`,
-    `<p><a href="${e(ATTRIBUTION.href)}">${e(ATTRIBUTION.text)}</a></p>`,
+    `<p><a href="${e(SITE.licensingPath)}">Data licensing</a> · <a href="${e(ATTRIBUTION.href)}">${e(ATTRIBUTION.text)}</a></p>`,
     '</main>',
   ].join('');
 }
@@ -146,36 +186,46 @@ export function renderStaticLanding(): string {
  * ASCII only: nginx serves .txt without a charset, so anything else could be mis-decoded.
  */
 export function renderLlmsTxt(): string {
+  const ascii = (s: string) => s.replace(/©/g, '(c)').replace(/[–—]/g, '-').replace(/[“”]/g, '"').replace(/’/g, "'");
   const lines = [
     `# ${SITE.name}`,
     '',
     `> ${SITE.description}`,
     '',
-    `${SITE.name} is a web app. ${HERO.body} The editor needs a browser with JavaScript and WebGL.`,
+    `${SITE.name} generates offline tiles and offline maps as MBTiles. Use them without internet in QGIS, MapLibre and other apps. The editor needs a browser with JavaScript and WebGL.`,
     '',
     `**${STEPS.kicker}**`,
     '',
     ...STEPS.items.map((s, i) => `${i + 1}. ${s.title}: ${s.body}`),
     '',
-    `**${FEATURES_SECTION.headline} ${FEATURES_SECTION.headlineAccent}**`,
+    '**Capabilities**',
     '',
-    ...FEATURES.map((f) => (f.body ? `- ${f.title}: ${f.body}` : `- ${f.title}`)),
+    ...CAPABILITIES.items.map((c) => `- ${c.title}: ${c.body}`),
+    '',
+    '**Polygon cutting**',
+    '',
+    `- ${PRECISION.rasterNote}`,
+    `- ${PRECISION.vectorNote}`,
+    '',
+    `**${SPECS_SECTION.kicker}**`,
+    '',
+    ...SPEC_GROUPS.flatMap((g) => g.rows.map((r) => `- ${g.title} / ${r.label}: ${r.value}`)),
     '',
     `**${USE_CASES.headline} ${USE_CASES.headlineAccent}**`,
     '',
     ...USE_CASES.items.map((u) => `- ${u.title}: ${u.body}`),
     '',
-    '**Output**',
+    '## FAQ',
     '',
-    ...SPECS.map((s) => `- ${s.label}: ${s.value}`),
-    '',
+    ...FAQ.items.flatMap((f) => [`**${f.q}**`, '', f.a, '']),
     '## Links',
     '',
     `- [Editor](${editorUrl}): Select an area, style the map and generate MBTiles.`,
     `- [Home](${abs('/')}): Overview of features and steps.`,
+    `- [Data licensing](${abs(SITE.licensingPath)}): Sources and attribution.`,
     `- [Contact](mailto:${CONTACT.email}): ${CONTACT.location}.`,
     `- [OpenStreetMap copyright](${ATTRIBUTION.href}): Map data comes from OpenStreetMap contributors.`,
     '',
   ];
-  return lines.join('\n');
+  return ascii(lines.join('\n'));
 }

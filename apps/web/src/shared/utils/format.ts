@@ -93,6 +93,30 @@ export function formatRelative(iso: string | null | undefined, now = Date.now())
   return `${d}d ago`;
 }
 
+/** Human label for a retention window in minutes (e.g. "10 minutes", "1 hour"). */
+export function formatRetentionMinutes(minutes: number | null | undefined): string {
+  if (minutes === null || minutes === undefined || !Number.isFinite(minutes) || minutes <= 0) return 'forever';
+  if (minutes < 60) return minutes === 1 ? '1 minute' : `${formatInt(minutes)} minutes`;
+  if (minutes % 60 === 0) {
+    const hours = minutes / 60;
+    return hours === 1 ? '1 hour' : `${formatInt(hours)} hours`;
+  }
+  return `${formatInt(minutes)} minutes`;
+}
+
+/** Countdown phrasing for an absolute expiry timestamp. */
+export function formatExpiresIn(iso: string | null | undefined, now = Date.now()): string {
+  if (!iso) return '';
+  const ms = Date.parse(iso) - now;
+  if (!Number.isFinite(ms) || ms <= 0) return 'very soon';
+  const m = Math.max(1, Math.round(ms / 60_000));
+  if (m < 60) return m === 1 ? 'in 1 minute' : `in ${formatInt(m)} minutes`;
+  const h = Math.round(m / 60);
+  if (h < 48) return h === 1 ? 'in 1 hour' : `in ${formatInt(h)} hours`;
+  const d = Math.round(h / 24);
+  return d === 1 ? 'in 1 day' : `in ${formatInt(d)} days`;
+}
+
 export function formatRate(tilesPerSecond: number | null | undefined): string {
   if (!tilesPerSecond || !Number.isFinite(tilesPerSecond)) return '—';
   if (tilesPerSecond >= 100) return `${formatInt(tilesPerSecond)} tiles/s`;

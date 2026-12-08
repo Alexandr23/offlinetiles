@@ -1,7 +1,8 @@
 import styled from 'styled-components';
 import { Button } from '@/shared/components/Button';
-import { IconGenerate } from '@/shared/components/Icons';
+import { IconGenerate, IconWarning } from '@/shared/components/Icons';
 import { Hint, Mono, PanelBody, PanelFooter } from '@/shared/components/Panel';
+import { formatRetentionMinutes } from '@/shared/utils/format';
 import { useGenerateStore } from '../generate.store';
 import { useGenerateDefaults, useGenerateGate } from '../useGenerateGate';
 import { EstimateCard } from './EstimateCard';
@@ -25,6 +26,24 @@ const GenerateRow = styled.div`
   grid-template-columns: 1fr auto;
   gap: 10px;
   align-items: stretch;
+`;
+
+const RetentionNotice = styled.div`
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 176, 32, 0.3);
+  background: var(--color-warning-muted);
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+  svg {
+    flex: none;
+    margin-top: 2px;
+  }
 `;
 
 export const Remaining = styled.div<{ $exhausted: boolean }>`
@@ -92,6 +111,12 @@ export function GeneratePanel() {
         <FooterStats>
           <EstimateCard />
           {gate.limitMessage && <Hint style={{ color: 'var(--color-danger)', margin: 0 }}>{gate.limitMessage}</Hint>}
+          {gate.retentionMinutes != null && gate.retentionMinutes > 0 && (
+            <RetentionNotice>
+              <IconWarning size={14} />
+              <span>File will be removed after {formatRetentionMinutes(gate.retentionMinutes)}</span>
+            </RetentionNotice>
+          )}
         </FooterStats>
 
         <GenerateRow>

@@ -68,6 +68,16 @@ const Note = styled.div`
   }
 `;
 
+function formatRetentionMinutes(minutes: number): string {
+  if (minutes <= 0) return 'forever';
+  if (minutes < 60) return `${formatInt(minutes)} min`;
+  if (minutes % 60 === 0) {
+    const hours = minutes / 60;
+    return hours === 1 ? '1 hour' : `${formatInt(hours)} hours`;
+  }
+  return `${formatInt(minutes)} min`;
+}
+
 const FIELDS = [
   {
     key: 'maxGenerations',
@@ -77,6 +87,12 @@ const FIELDS = [
   },
   { key: 'maxTiles', label: 'Max tiles per job', hint: 'Upper bound on the tile count of a single export.', format: formatInt },
   { key: 'maxAreaKm2', label: 'Max area per job', hint: 'Largest selectable area, in km².', format: formatArea },
+  {
+    key: 'retentionMinutes',
+    label: 'Auto-remove after (minutes)',
+    hint: 'Generations and their files are deleted after this many minutes. Use 0 to keep forever.',
+    format: formatRetentionMinutes,
+  },
 ] as const;
 
 export function LimitsView({ data, setData, loaded, refresh }: AdminViewProps) {
@@ -111,8 +127,8 @@ export function LimitsView({ data, setData, loaded, refresh }: AdminViewProps) {
       <Note>
         <IconInfo size={16} />
         <span>
-          Admins are always unlimited. Per-user overrides set on the Users page take precedence over these defaults; users
-          without overrides pick up changes immediately.
+          Admins are always unlimited and keep generations forever. Per-user quota overrides on the Users page take
+          precedence over generation/tile/area defaults; retention changes apply to newly created generations only.
         </span>
       </Note>
     </>
@@ -135,6 +151,7 @@ function RoleCard({
       maxGenerations: String(limits.maxGenerations),
       maxTiles: String(limits.maxTiles),
       maxAreaKm2: String(Math.round(limits.maxAreaKm2)),
+      retentionMinutes: String(limits.retentionMinutes),
     }),
     [limits],
   );
@@ -155,6 +172,7 @@ function RoleCard({
     maxGenerations: Number(draft.maxGenerations),
     maxTiles: Number(draft.maxTiles),
     maxAreaKm2: Number(draft.maxAreaKm2),
+    retentionMinutes: Number(draft.retentionMinutes),
   };
   const valid = Object.entries(draft).every(([, v]) => v.trim() !== '' && Number.isFinite(Number(v)) && Number(v) >= 0);
   const dirty = (Object.keys(draft) as (keyof typeof draft)[]).some((k) => draft[k] !== initial[k]);
@@ -209,6 +227,7 @@ function RoleCard({
                 maxGenerations: Math.round(values.maxGenerations),
                 maxTiles: Math.round(values.maxTiles),
                 maxAreaKm2: values.maxAreaKm2,
+                retentionMinutes: Math.round(values.retentionMinutes),
               });
             } finally {
               setSaving(false);

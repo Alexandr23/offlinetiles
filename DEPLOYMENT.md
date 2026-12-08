@@ -136,6 +136,15 @@ The containers read `./data` (bind-mounted at `/data`). It needs at least `data/
 rsync -avP data/master data/assets user@server:/opt/map-exporter/data/
 ```
 
+Optional but recommended: the landing page offers sample downloads from `data/samples/`. They are
+generated from the master dataset (needs `pnpm build:rust` and the master in place) and are not in git:
+
+```bash
+pnpm build-samples            # writes data/samples/manifest.json and the .mbtiles files
+```
+
+Without them the landing page simply hides its "Sample datasets" section.
+
 ### 3. Deploy over HTTP
 
 ```bash

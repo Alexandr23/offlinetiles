@@ -18,7 +18,16 @@ const job = (over: Partial<Generation>): Generation =>
 
 const user = (limits: Partial<AdminUserRow['limits']>): AdminUserRow =>
   ({
-    limits: { maxGenerations: 10, maxTiles: null, maxAreaKm2: null, generationsUsed: 0, generationsRemaining: 10, unlimited: false, ...limits },
+    limits: {
+      maxGenerations: 10,
+      maxTiles: null,
+      maxAreaKm2: null,
+      retentionMinutes: 60,
+      generationsUsed: 0,
+      generationsRemaining: 10,
+      unlimited: false,
+      ...limits,
+    },
   }) as AdminUserRow;
 
 describe('summarizeHistory', () => {

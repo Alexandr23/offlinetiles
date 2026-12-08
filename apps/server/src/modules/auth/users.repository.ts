@@ -26,7 +26,20 @@ export interface RoleLimitsRow {
   max_generations: number;
   max_tiles: number | string;
   max_area_km2: number;
+  retention_minutes: number;
   updated_at: Date;
+}
+
+const ROLE_LIMITS_COLUMNS = `role, max_generations, max_tiles, max_area_km2, retention_minutes, updated_at`;
+
+function rowToRoleLimits(row: RoleLimitsRow): RoleLimits {
+  return {
+    role: row.role,
+    maxGenerations: row.max_generations,
+    maxTiles: Number(row.max_tiles),
+    maxAreaKm2: row.max_area_km2,
+    retentionMinutes: row.retention_minutes,
+  };
 }
 
 export interface SessionRow {
@@ -53,6 +66,7 @@ export function resolveLimits(
       maxGenerations: null,
       maxTiles: null,
       maxAreaKm2: null,
+      retentionMinutes: null,
       generationsUsed: used,
       generationsRemaining: null,
       unlimited: true,
@@ -62,10 +76,12 @@ export function resolveLimits(
   const maxGenerations = overrides.maxGenerations ?? defaults.maxGenerations;
   const maxTiles = overrides.maxTiles ?? defaults.maxTiles;
   const maxAreaKm2 = overrides.maxAreaKm2 ?? defaults.maxAreaKm2;
+  const retentionMinutes = defaults.retentionMinutes > 0 ? defaults.retentionMinutes : null;
   return {
     maxGenerations,
     maxTiles,
     maxAreaKm2,
+    retentionMinutes,
     generationsUsed: used,
     generationsRemaining: Math.max(0, maxGenerations - used),
     unlimited: false,
@@ -94,16 +110,11 @@ export class UsersRepository {
 
   async listRoleLimits(): Promise<RoleLimits[]> {
     const rows = await this.db<RoleLimitsRow[]>`
-      SELECT role, max_generations, max_tiles, max_area_km2, updated_at
+      SELECT ${this.db.unsafe(ROLE_LIMITS_COLUMNS)}
       FROM role_limits
       ORDER BY role ASC
     `;
-    return rows.map((r) => ({
-      role: r.role,
-      maxGenerations: r.max_generations,
-      maxTiles: Number(r.max_tiles),
-      maxAreaKm2: r.max_area_km2,
-    }));
+    return rows.map(rowToRoleLimits);
   }
 
   async roleLimitsMap(): Promise<Map<'guest' | 'user', RoleLimits>> {
@@ -113,7 +124,7 @@ export class UsersRepository {
 
   async updateRoleLimits(
     role: 'guest' | 'user',
-    patch: { maxGenerations?: number; maxTiles?: number; maxAreaKm2?: number },
+    patch: { maxGenerations?: number; maxTiles?: number; maxAreaKm2?: number; retentionMinutes?: number },
   ): Promise<RoleLimits> {
     const rows = await this.db<RoleLimitsRow[]>`
       UPDATE role_limits
@@ -121,17 +132,14 @@ export class UsersRepository {
         max_generations = ${patch.maxGenerations === undefined ? this.db`max_generations` : patch.maxGenerations},
         max_tiles = ${patch.maxTiles === undefined ? this.db`max_tiles` : patch.maxTiles},
         max_area_km2 = ${patch.maxAreaKm2 === undefined ? this.db`max_area_km2` : patch.maxAreaKm2},
+        retention_minutes = ${
+          patch.retentionMinutes === undefined ? this.db`retention_minutes` : patch.retentionMinutes
+        },
         updated_at = NOW()
       WHERE role = ${role}
-      RETURNING role, max_generations, max_tiles, max_area_km2, updated_at
+      RETURNING ${this.db.unsafe(ROLE_LIMITS_COLUMNS)}
     `;
-    const row = rows[0]!;
-    return {
-      role: row.role,
-      maxGenerations: row.max_generations,
-      maxTiles: Number(row.max_tiles),
-      maxAreaKm2: row.max_area_km2,
-    };
+    return rowToRoleLimits(rows[0]!);
   }
 
   async findById(id: string): Promise<UserRow | null> {

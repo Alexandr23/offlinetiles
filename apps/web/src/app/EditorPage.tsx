@@ -7,6 +7,8 @@ import { consumeLandingHandoff } from '@/modules/landing/handoff';
 import { useMapStore } from '@/modules/map/map.store';
 import { useStyleStore } from '@/modules/style-editor/style.store';
 import { useUiStore } from '@/modules/ui/ui.store';
+import { track } from '@/shared/analytics/analytics';
+import { usePageMeta } from '@/shared/hooks/usePageMeta';
 import { fitPadding } from '@/shared/utils/viewport';
 import { AppShell } from './layout/AppShell';
 
@@ -17,6 +19,7 @@ const DATASET_POLL_MS = 5000;
  * (selection + preset + content) once on mount.
  */
 export function EditorPage() {
+  usePageMeta({ title: 'OfflineTiles Editor', robots: 'noindex, nofollow' });
   const load = useDatasetStore((s) => s.load);
   const ready = useDatasetStore((s) => s.info?.ready === true);
   const loadSaved = useStyleStore((s) => s.loadSaved);
@@ -25,7 +28,7 @@ export function EditorPage() {
 
   useEffect(() => {
     document.body.dataset.scroll = 'locked';
-    document.title = 'OfflineTiles Editor';
+    track('editor_opened');
     // Let the editor draw edge to edge on notched phones (safe-area insets keep controls clear).
     const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
     const originalViewport = viewport?.content ?? null;
@@ -59,15 +62,23 @@ export function EditorPage() {
     if (!handoff) return;
 
     useStyleStore.getState().applyPreset(handoff.presetId);
-    useGenerateStore.getState().setContent(handoff.content);
-    useDrawingStore.getState().loadSelection(handoff.selection);
-    useUiStore.getState().setStep('style');
-    useUiStore.getState().pushToast({
-      tone: 'info',
-      title: 'Area loaded',
-      message: 'Pick a style or zoom, then generate',
-    });
-    pendingFit.current = geometryBounds(handoff.selection.geometry);
+    if (handoff.content) useGenerateStore.getState().setContent(handoff.content);
+    if (handoff.selection) {
+      useDrawingStore.getState().loadSelection(handoff.selection);
+      useUiStore.getState().setStep('style');
+      useUiStore.getState().pushToast({
+        tone: 'info',
+        title: 'Area loaded',
+        message: 'Pick a style or zoom, then generate',
+      });
+      pendingFit.current = geometryBounds(handoff.selection.geometry);
+    } else {
+      useUiStore.getState().pushToast({
+        tone: 'info',
+        title: 'Style applied',
+        message: 'Select an area on the map, then generate',
+      });
+    }
   }, []);
 
   useEffect(() => {

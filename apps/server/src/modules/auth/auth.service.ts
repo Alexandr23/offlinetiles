@@ -122,6 +122,17 @@ export class AuthService {
     return this.users.updateRoleLimits(role, patch);
   }
 
+  /**
+   * Retention window for new generations owned by this role.
+   * `null` means keep forever (admin, or role configured with 0 minutes).
+   */
+  async retentionMinutesFor(role: AuthUser['role']): Promise<number | null> {
+    if (role === 'admin') return null;
+    const limits = await this.users.roleLimitsMap();
+    const minutes = limits.get(role)?.retentionMinutes ?? 0;
+    return minutes > 0 ? minutes : null;
+  }
+
   async updateUserLimits(userId: string, patch: UpdateUserLimitsRequest): Promise<AuthUser> {
     const row = await this.users.updateUserLimits(userId, patch);
     if (!row) throw AppError.notFound('User', userId);
