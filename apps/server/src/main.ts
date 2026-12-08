@@ -14,6 +14,7 @@ import { InterestRepository } from './modules/interest/interest.repository.js';
 import { GenerationRepository } from './modules/generations/generations.repository.js';
 import { GenerationService } from './modules/generations/generations.service.js';
 import { RetentionCleanup } from './modules/generations/retention-cleanup.js';
+import { SystemMetrics } from './modules/metrics/system-metrics.js';
 import { QueueWorker } from './modules/queue/worker.js';
 import { StyleRepository } from './modules/styles/styles.repository.js';
 import { StyleService } from './modules/styles/styles.service.js';
@@ -43,6 +44,7 @@ interface Container {
   generations: GenerationService;
   auth: AuthService;
   interest: InterestRepository;
+  metrics: SystemMetrics;
 }
 
 export async function createContainer(config: AppConfig, logger: Logger): Promise<Container> {
@@ -90,6 +92,7 @@ export async function createContainer(config: AppConfig, logger: Logger): Promis
   );
 
   const interest = new InterestRepository(db);
+  const metrics = new SystemMetrics(config.dataDir);
 
   return {
     config,
@@ -105,6 +108,7 @@ export async function createContainer(config: AppConfig, logger: Logger): Promis
     generations,
     auth,
     interest,
+    metrics,
   };
 }
 

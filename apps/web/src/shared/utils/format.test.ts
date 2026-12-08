@@ -11,6 +11,7 @@ import {
   formatRate,
   formatRelative,
   formatRetentionMinutes,
+  formatUptime,
   formatZoomRange,
 } from './format';
 
@@ -88,5 +89,13 @@ describe('format helpers', () => {
     expect(formatExpiresIn('2026-10-03T12:10:00Z', now)).toBe('in 10 minutes');
     expect(formatExpiresIn('2026-10-03T13:00:00Z', now)).toBe('in 1 hour');
     expect(formatExpiresIn('2026-10-03T11:00:00Z', now)).toBe('very soon');
+  });
+
+  it('formatUptime collapses seconds into readable chunks', () => {
+    expect(formatUptime(45)).toBe('45s');
+    expect(formatUptime(90)).toBe('1m');
+    expect(formatUptime(3720)).toBe('1h 2m');
+    expect(formatUptime(90_000)).toBe('1d 1h');
+    expect(formatUptime(null)).toBe('—');
   });
 });

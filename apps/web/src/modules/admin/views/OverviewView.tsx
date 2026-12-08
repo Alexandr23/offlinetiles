@@ -3,8 +3,16 @@ import { useMemo } from 'react';
 import styled from 'styled-components';
 import { Button } from '@/shared/components/Button';
 import { IconCheck, IconChevronRight, IconGrid, IconMail, IconQueue, IconUser, IconZap } from '@/shared/components/Icons';
+import { ProgressBar } from '@/shared/components/ProgressBar';
 import { statusTone } from '@/shared/components/StatusIndicator';
-import { formatApprox, formatBytes, formatInt, formatPercent, formatRelative } from '@/shared/utils/format';
+import {
+  formatApprox,
+  formatBytes,
+  formatInt,
+  formatPercent,
+  formatRelative,
+  formatUptime,
+} from '@/shared/utils/format';
 import { activeSince, estimatedWaitMs, jobsPerDay, summarizeHistory, tallyOptions } from '../admin.stats';
 import type { AdminViewProps } from '../admin.types';
 import { Card, CardHead, CardHint, CardTitle, ColumnChart, Count, Empty, Grid, LiveJob, Mono, OwnerTag, StatCard, Tally } from '../admin.ui';
@@ -109,7 +117,67 @@ const toneColor = {
   warning: 'var(--color-warning)',
 } as const;
 
-export function OverviewView({ data, progress, go, userById, cancelJob }: AdminViewProps) {
+const MetricsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const Meter = styled.div`
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+`;
+
+const MeterHead = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  strong {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+  }
+  span {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+`;
+
+const MeterSub = styled.div`
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.45;
+`;
+
+const MetaRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  b {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
+  }
+`;
+
+function meterTone(ratio: number | null | undefined): 'accent' | 'success' | 'warning' | 'danger' {
+  if (ratio == null || !Number.isFinite(ratio)) return 'accent';
+  if (ratio >= 0.9) return 'danger';
+  if (ratio >= 0.75) return 'warning';
+  return 'success';
+}
+
+export function OverviewView({ data, progress, metrics, go, userById, cancelJob }: AdminViewProps) {
   const { users, queue, current, history, interest, interestTotal } = data;
   const summary = useMemo(() => summarizeHistory(history), [history]);
   const perDay = useMemo(() => jobsPerDay(history, 14), [history]);
@@ -182,6 +250,84 @@ export function OverviewView({ data, progress, go, userById, cancelJob }: AdminV
           onClick={() => go('contacts')}
         />
       </StatGrid>
+
+      <Card $delay={80} style={{ marginBottom: 16 }}>
+        <CardHead>
+          <div>
+            <CardTitle>Server</CardTitle>
+            <CardHint>
+              {metrics
+                ? `${metrics.host.hostname} · ${metrics.cpu.cores} CPU · up ${formatUptime(metrics.host.uptimeSec)}`
+                : 'Host load, memory and disk — refreshes every minute.'}
+            </CardHint>
+          </div>
+          {metrics && (
+            <Mono title={metrics.collectedAt}>
+              load {metrics.cpu.loadAverage.map((n) => n.toFixed(2)).join(' / ')}
+            </Mono>
+          )}
+        </CardHead>
+        {!metrics ? (
+          <Empty>Loading host metrics…</Empty>
+        ) : (
+          <>
+            <MetricsGrid>
+              <Meter>
+                <MeterHead>
+                  <strong>CPU</strong>
+                  <span>{formatPercent(metrics.cpu.utilization, 0)}</span>
+                </MeterHead>
+                <ProgressBar
+                  value={metrics.cpu.utilization ?? 0}
+                  tone={meterTone(metrics.cpu.utilization)}
+                  height={6}
+                />
+                <MeterSub>{metrics.cpu.model ?? `${metrics.cpu.cores} cores`}</MeterSub>
+              </Meter>
+              <Meter>
+                <MeterHead>
+                  <strong>Memory</strong>
+                  <span>{formatPercent(metrics.memory.usedRatio, 0)}</span>
+                </MeterHead>
+                <ProgressBar value={metrics.memory.usedRatio} tone={meterTone(metrics.memory.usedRatio)} height={6} />
+                <MeterSub>
+                  {formatBytes(metrics.memory.usedBytes, 1)} / {formatBytes(metrics.memory.totalBytes, 1)}
+                </MeterSub>
+              </Meter>
+              <Meter>
+                <MeterHead>
+                  <strong>Disk</strong>
+                  <span>{metrics.disk ? formatPercent(metrics.disk.usedRatio, 0) : '—'}</span>
+                </MeterHead>
+                <ProgressBar
+                  value={metrics.disk?.usedRatio ?? 0}
+                  tone={meterTone(metrics.disk?.usedRatio)}
+                  height={6}
+                />
+                <MeterSub>
+                  {metrics.disk
+                    ? `${formatBytes(metrics.disk.usedBytes, 1)} / ${formatBytes(metrics.disk.totalBytes, 1)} · ${metrics.disk.path}`
+                    : 'Unavailable'}
+                </MeterSub>
+              </Meter>
+            </MetricsGrid>
+            <MetaRow>
+              <span>
+                Process uptime <b>{formatUptime(metrics.process.uptimeSec)}</b>
+              </span>
+              <span>
+                RSS <b>{formatBytes(metrics.process.rssBytes, 1)}</b>
+              </span>
+              <span>
+                Heap <b>{formatBytes(metrics.process.heapUsedBytes, 1)}</b>
+              </span>
+              <span>
+                Platform <b>{metrics.host.platform}/{metrics.host.arch}</b>
+              </span>
+            </MetaRow>
+          </>
+        )}
+      </Card>
 
       <Grid $cols="minmax(0, 1.55fr) minmax(0, 1fr)">
         <Column>

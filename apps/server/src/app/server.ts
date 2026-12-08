@@ -21,6 +21,7 @@ import type { EstimateService } from '../modules/estimates/estimates.service.js'
 import { registerAssetRoutes } from '../modules/dataset/assets.routes.js';
 import type { InterestRepository } from '../modules/interest/interest.repository.js';
 import { registerInterestRoutes } from '../modules/interest/interest.routes.js';
+import { SystemMetrics } from '../modules/metrics/system-metrics.js';
 import { registerSampleRoutes } from '../modules/samples/samples.routes.js';
 import { SamplesService } from '../modules/samples/samples.service.js';
 
@@ -35,6 +36,7 @@ export interface ServerDeps {
   estimates: EstimateService;
   auth: AuthService;
   interest: InterestRepository;
+  metrics?: SystemMetrics;
   logger?: Logger;
 }
 
@@ -63,8 +65,10 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
 
   app.get('/api/health', async () => ({ ok: true, time: new Date().toISOString() }));
 
+  const metrics = deps.metrics ?? new SystemMetrics(deps.config.dataDir);
+
   registerAuthRoutes(app, deps.auth);
-  registerAdminRoutes(app, deps.auth, deps.generations);
+  registerAdminRoutes(app, deps.auth, deps.generations, metrics);
   registerDatasetRoutes(app, deps.dataset);
   registerAssetRoutes(app, deps.config);
   registerStyleRoutes(app, deps.styles, deps.auth);

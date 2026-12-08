@@ -18,6 +18,7 @@ import type {
   MapStyle,
   RoleLimits,
   SamplesResponse,
+  ServerMetrics,
   UpdateRoleLimitsRequest,
   UpdateStyleRequest,
   UpdateUserLimitsRequest,
@@ -42,6 +43,7 @@ export const api = {
     queue: () => http.get<AdminQueueResponse>('/api/admin/queue'),
     interest: (limit = 200) => http.get<InterestListResponse>(`/api/admin/interest?limit=${limit}`),
     deleteInterest: (id: string) => http.delete(`/api/admin/interest/${id}`),
+    metrics: (signal?: AbortSignal) => http.get<ServerMetrics>('/api/admin/metrics', signal),
   },
   interest: {
     submit: (body: CreateInterestRequest) => http.post<{ id: string }>('/api/interest', body),

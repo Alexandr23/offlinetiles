@@ -1,4 +1,4 @@
-import type { AdminUserRow, Generation, GenerationProgress } from '@map-exporter/contracts';
+import type { AdminUserRow, Generation, GenerationProgress, ServerMetrics } from '@map-exporter/contracts';
 import type { Dispatch, SetStateAction } from 'react';
 import type { AdminData } from './useAdminData';
 
@@ -10,6 +10,7 @@ export interface AdminViewProps {
   setData: Dispatch<SetStateAction<AdminData>>;
   loaded: boolean;
   progress: GenerationProgress | null;
+  metrics: ServerMetrics | null;
   refresh: () => Promise<void>;
   go: (view: AdminView) => void;
   userById: ReadonlyMap<string, AdminUserRow>;

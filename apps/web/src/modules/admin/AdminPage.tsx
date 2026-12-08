@@ -27,6 +27,7 @@ import { displayName } from './admin.stats';
 import { ADMIN_VIEWS, type AdminView, type AdminViewProps } from './admin.types';
 import { Avatar, Card } from './admin.ui';
 import { useAdminData } from './useAdminData';
+import { useServerMetrics } from './useServerMetrics';
 import { ContactsView } from './views/ContactsView';
 import { LimitsView } from './views/LimitsView';
 import { OverviewView } from './views/OverviewView';
@@ -485,6 +486,7 @@ export function AdminPage() {
   const mainRef = useRef<HTMLElement>(null);
 
   const { data, setData, loaded, refreshing, updatedAt, live, progress, refresh } = useAdminData(isAdmin);
+  const { metrics } = useServerMetrics(isAdmin);
   const now = useTicker(15_000);
 
   useEffect(() => {
@@ -657,6 +659,7 @@ export function AdminPage() {
               setData={setData}
               loaded={loaded}
               progress={progress}
+              metrics={metrics}
               refresh={refresh}
               go={go}
               userById={userById}

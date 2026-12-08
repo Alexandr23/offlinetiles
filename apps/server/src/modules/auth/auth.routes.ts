@@ -7,6 +7,7 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { GenerationService } from '../generations/generations.service.js';
+import type { SystemMetrics } from '../metrics/system-metrics.js';
 import { requireAdmin, requireAuth } from './auth.plugin.js';
 import type { AuthService } from './auth.service.js';
 import { extractBearerToken } from './auth.service.js';
@@ -38,7 +39,13 @@ export function registerAdminRoutes(
   app: FastifyInstance,
   auth: AuthService,
   generations: GenerationService,
+  metrics: SystemMetrics,
 ): void {
+  app.get('/api/admin/metrics', async (request) => {
+    requireAdmin(request);
+    return metrics.collect();
+  });
+
   app.get('/api/admin/users', async (request) => {
     requireAdmin(request);
     return auth.listUsers();

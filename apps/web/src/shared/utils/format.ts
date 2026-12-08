@@ -48,6 +48,19 @@ export function formatPercent(ratio: number | null | undefined, digits = 0): str
   return `${(Math.min(1, Math.max(0, ratio)) * 100).toFixed(digits)}%`;
 }
 
+/** Compact uptime like `4h 12m` or `3d 2h`. */
+export function formatUptime(seconds: number | null | undefined): string {
+  if (seconds === null || seconds === undefined || !Number.isFinite(seconds) || seconds < 0) return '—';
+  const s = Math.floor(seconds);
+  const d = Math.floor(s / 86_400);
+  const h = Math.floor((s % 86_400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (d > 0) return h > 0 ? `${d}d ${h}h` : `${d}d`;
+  if (h > 0) return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  if (m > 0) return `${m}m`;
+  return `${s}s`;
+}
+
 export function formatArea(km2: number | null | undefined): string {
   if (km2 === null || km2 === undefined || !Number.isFinite(km2)) return '—';
   if (km2 < 1) return `${(km2 * 1_000_000).toFixed(0)} m²`;
