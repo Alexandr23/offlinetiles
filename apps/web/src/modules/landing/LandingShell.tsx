@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 import styled, { createGlobalStyle } from 'styled-components';
+import { BackdropTrace } from './BackdropTrace';
 import { TILE_BACKDROP } from './landing.backdrop';
 import { landingTokens as t } from './landing.tokens';
 import { Footer } from './Footer';
@@ -95,6 +96,7 @@ export function LandingShell({ children, hasSamples = false, showFooter = true, 
   return (
     <Page className="landing" ref={slides?.pageRef}>
       {slides && <SlideSnap />}
+      <BackdropTrace />
       <SkipLink href="#main">Skip to content</SkipLink>
       <Navigation />
       {slides && <SlidePager slides={slides.items} active={slides.active} />}
